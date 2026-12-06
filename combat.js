@@ -68,7 +68,8 @@ window.A2EzCombat = (() => {
     });
     events.sort((left, right) => left.timeMs - right.timeMs);
 
-    return { encounter, targetId, durationMs: raw.durationMs, targetMaxHp: raw.targetMaxHp, players, events };
+    const hud = window.A2EzHudData.read(raw.hud, raw.durationMs);
+    return { encounter, targetId, durationMs: raw.durationMs, targetMaxHp: raw.targetMaxHp, players, events, hud };
   }
 
   function emptyStats() {

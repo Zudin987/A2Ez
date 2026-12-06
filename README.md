@@ -14,6 +14,32 @@ The sliders icon in the title opens the replay controls, file picker and window 
 
 This version runs on recorded or synthetic combat events. Aion 2 live capture and a native always-on-top window are outside this UI implementation.
 
+## Combat Tools
+
+The strip under Party Combat shows the latest game-server ping and a rolling 30-second game FPS average from replay samples. Hover over ping for its 30-second average. **Tools** opens Event Timers, Hidden Cube Radar, Black Cloud Cards, Boss Telegraph, and Heal Alert. The demo includes example data for all five panels.
+
+Replays can include a `hud` object. Its optional `timers` array contains `name`, `startMs`, and optional `endMs` using the replay clock. Its `samples` array contains snapshots keyed by `timeMs`. Each snapshot can include:
+
+| Field | Data |
+| --- | --- |
+| `pingMs`, `fps` | Recorded latency and FPS samples |
+| `radar` | `keys` and `cubes` with `templateId`, `x`, and `y` offsets in metres |
+| `merchant` | Optional `refreshAtMs` and `cards` with `name`, `kind`, prices, soul counts, and status flags |
+| `callout` | `text` and optional `durationMs` |
+| `heal` | `party` with `name`, `hpPercent`, and an optional `cleanse` label |
+
+Timers follow play, pause, and seek. Set a snapshot field to `null` to clear it. Replays without HUD samples show an empty state.
+
+### Live add-ons
+
+The companion pack uses A2Tools as its live game-data host. It keeps the four supplied add-ons' existing behavior and adds the A2Ez theme. It includes A2Tools Event Timers and an A2Ez ping and average-FPS widget. Extract the live pack and load its individual folders through **A2Tools → Settings → Plugins → Load plugin folder** with developer mode enabled. Use the included `START-HERE.txt` for the folder list.
+
+To rebuild locally with Python 3, supply your `Features.zip` and an [A2Tools-Plugins source ZIP](https://github.com/taengu/A2Tools-Plugins/archive/207c2d12ec80f24767605bd604e2f40f92497673.zip).
+
+```sh
+python companion/build.py Features.zip A2Tools-Plugins.zip A2Ez-Live-Tools.zip
+```
+
 ## Icon credits
 
 A2Ez uses Lucide glyphs also used by AION2 Combat Meter and Daevalog. The SVG artwork is bundled for offline use. See the [upstream icon files](https://github.com/lucide-icons/lucide/tree/2f44fd7ca3943a86f73de4416ab316c8261eb232/icons) and [license notices](assets/lucide-LICENSE.txt).

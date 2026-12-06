@@ -4,6 +4,7 @@
   const { readFight, createReplay } = window.A2EzCombat;
   const { apply: applyClassIcon } = window.A2EzClassIcons;
   const gameData = window.A2EzGameData;
+  const features = window.A2EzFeatures;
   const byId = (id) => document.getElementById(id);
   const party = byId("party");
   const skills = byId("skills");
@@ -259,6 +260,7 @@
 
     if (!breakdown.hidden) renderDetails(ranked.find(({ player }) => player.id === selectedId));
     renderTarget();
+    features.seek(position);
     const time = formatTime(position);
     const clock = byId("clock");
     setText(clock, time);
@@ -323,6 +325,7 @@
     playing = false;
     fight = nextFight;
     replay = createReplay(fight);
+    features.load(fight.hud);
     demo = isDemo;
     closeDetails(false);
     selectedId = fight.players[0].id;
@@ -360,7 +363,7 @@
     if (event.key !== "Escape") return;
     if (!breakdown.hidden) {
       closeDetails();
-    } else if (!replayControls.hidden) {
+    } else if (!features.close() && !replayControls.hidden) {
       setReplayControls(false);
       replayToggle.focus();
     }

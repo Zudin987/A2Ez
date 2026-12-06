@@ -6,10 +6,14 @@
   <meta name="color-scheme" content="dark">
   <title>A2Ez Combat Meter</title>
   <link rel="stylesheet" href="meter.css">
+  <link rel="stylesheet" href="hud-features.css">
+  <script src="hud-metrics.js" defer></script>
+  <script src="hud-data.js" defer></script>
   <script src="a2tools-data.js" defer></script>
   <script src="combat.js" defer></script>
   <script src="demo.js" defer></script>
   <script src="class-icons.js" defer></script>
+  <script src="hud-features.js" defer></script>
   <script src="meter.js" defer></script>
 </head>
 <body>
@@ -56,6 +60,14 @@
         </div>
       </div>
 
+      <div class="feature-strip">
+        <div class="feature-vitals">
+          <span>Ping <strong id="hud-ping">–</strong></span>
+          <span>Avg FPS <strong id="hud-fps" title="Average game FPS over the last 30 seconds">–</strong></span>
+        </div>
+        <button class="utility-button" id="hud-toggle" type="button" aria-controls="hud-tools" aria-expanded="false">Tools</button>
+      </div>
+
       <div class="replay" id="replay-controls" hidden>
         <div class="replay-timeline">
           <button class="utility-button" id="restart" type="button">Restart</button>
@@ -79,6 +91,7 @@
       </div>
     </section>
 
+    <div class="side-panels">
     <section class="breakdown hud-window" id="breakdown" aria-labelledby="player-name" hidden>
       <header class="window-heading">
         <div class="player-heading">
@@ -117,6 +130,22 @@
         <p class="empty" id="empty-skills" hidden>No damage recorded yet.</p>
       </div>
     </section>
+    <section class="hud-window tools-panel" id="hud-tools" aria-labelledby="hud-tools-title" hidden>
+      <header class="window-heading">
+        <span class="meter-emblem" aria-hidden="true"></span>
+        <h2 id="hud-tools-title">Combat Tools</h2>
+        <button type="button" class="close-button" id="hud-close" aria-label="Close Combat Tools"></button>
+      </header>
+      <div class="metrics hud-tabs" role="group" aria-label="Combat tool">
+        <button type="button" data-tool="timers" aria-pressed="true">Events</button>
+        <button type="button" data-tool="radar" aria-pressed="false">Cubes</button>
+        <button type="button" data-tool="merchant" aria-pressed="false">Cards</button>
+        <button type="button" data-tool="callout" aria-pressed="false">Boss</button>
+        <button type="button" data-tool="heal" aria-pressed="false">Heal</button>
+      </div>
+      <div class="hud-tool-body" id="hud-tool-body"></div>
+    </section>
+    </div>
   </main>
 </body>
 </html>

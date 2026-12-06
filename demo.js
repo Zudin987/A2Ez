@@ -49,5 +49,36 @@ window.A2EzDemo = (() => {
   }
 
   const targetMaxHp = events.reduce((total, event) => total + (event.type === "healing" ? 0 : event.amount), 0);
-  return { encounter: "Ludra · Hard", durationMs, targetMaxHp, players, events };
+  const samples = Array.from({ length: 128 }, (_, second) => ({
+    timeMs: second * 1000, pingMs: 39 + second % 13, fps: 111 + second % 21,
+  }));
+  samples.push(
+    { timeMs: 0, radar: { keys: 7, cubes: [
+      { templateId: 1200039, x: 25, y: 13 }, { templateId: 1201756, x: -26, y: 51 },
+    ] } },
+    { timeMs: 0, merchant: { refreshAtMs: 106000, cards: [
+      { name: "Stormwing", kind: "Pet", price: 85, oldPrice: 110, souls: 33, needed: 50 },
+      { name: "Moonlit Wings", kind: "Skin", owned: true },
+      { name: "Crimson Theostone", kind: "Theostone", price: 45 },
+      { name: "Ivory Charger", kind: "Pet", soldOut: true },
+    ] } },
+    { timeMs: 37000, callout: { text: "Move behind the boss", durationMs: 6000 } },
+    { timeMs: 64000, callout: { text: "Spread", durationMs: 5000 } },
+    { timeMs: 35000, heal: { party: [
+      { name: "MrEz", hpPercent: 86 }, { name: "Riven", hpPercent: 30, cleanse: "Weakening Brand" },
+      { name: "Aster", hpPercent: 96 },
+    ] } },
+    { timeMs: 46000, heal: { party: [
+      { name: "MrEz", hpPercent: 97 }, { name: "Riven", hpPercent: 85 },
+      { name: "Aster", hpPercent: 96 },
+    ] } },
+  );
+  const hud = {
+    samples,
+    timers: [
+      { name: "Shugo Festival", startMs: 76000, endMs: 116000 },
+      { name: "Spacetime Rift", startMs: 99000 },
+    ],
+  };
+  return { encounter: "Ludra · Hard", durationMs, targetMaxHp, players, events, hud };
 })();

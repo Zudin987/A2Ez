@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A2Ez Ping and FPS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="hud-window">
+    <h1>Ping and FPS</h1>
+    <dl class="vitals">
+      <div><dt>Ping</dt><dd id="ping">–</dd></div>
+      <div><dt title="Average game FPS over the last 30 seconds">Avg FPS</dt><dd id="fps">–</dd></div>
+    </dl>
+    <label><input id="show-widget" type="checkbox"> Show widget</label>
+    <label><input id="lock-widget" type="checkbox"> Lock widget</label>
+    <p id="fps-status" role="status"></p>
+  </main>
+  <script src="/_sdk/a2.js"></script>
+  <script src="hud-metrics.js"></script>
+  <script src="plugin.js"></script>
+</body>
+</html>

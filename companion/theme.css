@@ -1,0 +1,48 @@
+html[data-a2ez-theme] {
+  font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
+  --a2ez-edge: #596675;
+  --a2ez-surface: #1b2635;
+  --a2ez-header: #28364a;
+  --a2ez-label: #c5eaff;
+  --a2ez-text: #f3f2f1;
+  --a2ez-muted: #b8c5d0;
+  --a2-accent: #a6ccee;
+  --accent: #a6ccee;
+  --line: #596675;
+  --tile: #182333;
+  --surface: #192332;
+  --inset: #202d3e;
+  --outline: #596675;
+  --muted: #b8c5d0;
+  --mint: #a6ccee;
+  --amber: #ead3a5;
+}
+html[data-a2ez-theme="panel"] body { color: var(--a2ez-text); font-family: inherit; }
+html[data-a2ez-theme="panel"] :is(h1, h2, .masthead strong) { color: var(--a2ez-label); }
+html[data-a2ez-theme="panel"] :is(h1, h2) { font-weight: 650; }
+html[data-a2ez-theme="panel"] :is(.panel, .card, .callCard, .settings, .group) {
+  border-radius: 2px;
+}
+html[data-a2ez-theme="panel"] :is(.panel, .card, .callCard) {
+  background: linear-gradient(110deg, var(--a2ez-surface), #141c28);
+  border-color: var(--a2ez-edge);
+}
+html[data-a2ez-theme="panel"] :is(.masthead, .top) {
+  background: linear-gradient(90deg, #4e688440, transparent);
+  border-color: #70839860;
+}
+html[data-a2ez-theme="panel"] :is(.btn, button, select, input[type="text"], input[type="number"]) {
+  font-family: inherit;
+  border-radius: 2px;
+}
+html[data-a2ez-theme="panel"] :is(.tab.isActive, button[aria-pressed="true"]) { border-color: #8aa7c3; color: #ecf6ff; }
+html[data-a2ez-theme="panel"] :is(.eventList li, .scheduledList li, .fieldList li) { border-color: #7893ad42; }
+html[data-a2ez-theme="panel"] .banner { border-radius: 2px; box-shadow: inset 0 0 0 1px #a8c0dc42; }
+html[data-a2ez-theme="widget"] :is(.badge, .picker, .box, #radar-card, .pin .badge) {
+  font-family: inherit;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px #080b10a1, inset 0 0 0 1px #a8c0dc42;
+}
+html[data-a2ez-theme="widget"] .badge { --surface: #17283c; --outline: #667f9a; }
+html[data-a2ez-theme="widget"] .box { border: 1px solid #a8c0dc70; }
+html[data-a2ez-theme="widget"] :is(.time, .secs, .badge-row) { font-variant-numeric: tabular-nums; }
