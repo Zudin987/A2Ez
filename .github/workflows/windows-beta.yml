@@ -1,0 +1,52 @@
+name: Windows overlay beta
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-overlay:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the live feed model
+        shell: pwsh
+        run: node --test tests/live.test.cjs
+      - name: Compile and package the x64 installer
+        id: package
+        shell: pwsh
+        run: |
+          [xml]$project = Get-Content desktop/A2Ez.csproj
+          $version = $project.Project.PropertyGroup.Version
+          $publishDir = Join-Path $env:RUNNER_TEMP 'a2ez-publish'
+          $outputDir = Join-Path $env:RUNNER_TEMP 'a2ez-installer'
+          dotnet publish desktop/A2Ez.csproj -c Release -r win-x64 --self-contained true -o $publishDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $overlay = Start-Process (Join-Path $publishDir 'A2Ez.exe') -ArgumentList '--verify-install' -Wait -PassThru
+          if ($overlay.ExitCode -ne 0) { throw "Published overlay files could not be verified" }
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $iscc "/DBuildVersion=$version" "/DPublishDirectory=$publishDir" "/DOutputDirectory=$outputDir" desktop/setup.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $setup = Join-Path $outputDir "A2Ez-Setup-$version-x64.exe"
+          "installer=$setup" >> $env:GITHUB_OUTPUT
+      - name: Install and verify on Windows
+        shell: pwsh
+        env:
+          A2EZ_INSTALLER: ${{ steps.package.outputs.installer }}
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP 'a2ez-smoke'
+          $setup = Start-Process $env:A2EZ_INSTALLER -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$installDir`"" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Setup exited with code $($setup.ExitCode)" }
+          $overlay = Start-Process (Join-Path $installDir 'A2Ez.exe') -ArgumentList '--verify-install' -Wait -PassThru
+          if ($overlay.ExitCode -ne 0) { throw "Installed overlay files could not be verified" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: A2Ez-Windows-x64-installer
+          path: ${{ steps.package.outputs.installer }}
+          if-no-files-found: error

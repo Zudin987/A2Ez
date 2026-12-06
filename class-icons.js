@@ -162,9 +162,9 @@ window.A2EzClassIcons = (() => {
     `,
   };
 
-  function apply(container, playerClass) {
+  function apply(container, playerClass, artwork) {
     const key = classKey(playerClass);
-    const localArtwork = classIcon(key) ?? "";
+    const localArtwork = artwork ?? classIcon(key) ?? "";
     if (container.title === playerClass && container.dataset.class === key &&
         container.dataset.artwork === localArtwork) return key;
 

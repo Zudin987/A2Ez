@@ -1,5 +1,17 @@
 # A2Ez Combat Meter
 
+## Windows live overlay
+
+The Windows x64 installer is attached to the **Windows overlay beta** GitHub Actions run. Extract the Actions download once and run `A2Ez-Setup-0.1.0-beta.2-x64.exe`. The app uses Microsoft Edge WebView2.
+
+1. Run A2Tools on the same PC as Aion 2. In **Settings → Streaming**, turn on **Stream overlay** and copy the **Meter** Browser Source link.
+2. Open **A2Ez Live Overlay** from Start. Paste the link and select **Connect**. A2Ez connects to the same PC and saves the link for your Windows account.
+3. Drag the title bar to place the overlay over the game. Use A2Ez's lock to let clicks pass through and the notification-area menu to unlock it, change connections, or quit.
+
+A2Ez reads the current fight and rows from A2Tools' read-only stream. It uses A2Tools' class art, target HP, fight time and party stat when the stream supplies them. Set A2Tools to show Combat Power to get the cyan CP label. A2Ez can change the display metric and rank among the rows A2Tools supplies. Skill breakdowns, ping, FPS, and the other live widgets are available through the A2Tools host and the live add-on pack below.
+
+## Browser replay
+
 A lightweight, replay-driven Aion 2 meter UI. Extract the A2Ez ZIP and open `A2Ez.html` inside the extracted A2Ez folder. It starts the **Party Combat** demo in your browser and uses the files alongside it.
 
 Each class has a matching bar color and badge. A2Ez displays the Aion 2 class PNGs from a local A2Tools folder when you load one. It uses the bundled Lucide glyphs as a fallback.

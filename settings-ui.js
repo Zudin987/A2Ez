@@ -125,7 +125,8 @@ globalThis.A2EzSettingsUI = (() => {
     previewRows.push({ name, cp, rate, own, li, share });
   }
 
-  function init(initial, change, persist) {
+  function init(initial, change, persist, mode = {}) {
+    const available = mode.sections ?? model.sections;
     let preferences = initial;
     let pendingImport = 0;
     let active;
@@ -141,11 +142,11 @@ globalThis.A2EzSettingsUI = (() => {
         tab.setAttribute("aria-pressed", String(key === id));
         pane.hidden = key !== id;
       }
-      panelHeading.textContent = model.sections[id].label;
+      panelHeading.textContent = available[id].label;
       panels.scrollTop = 0;
     }
 
-    for (const [id, { label, groups }] of Object.entries(model.sections)) {
+    for (const [id, { label, groups }] of Object.entries(available)) {
       const tab = element("button", "settings-nav-button", label);
       tab.type = "button";
       const pane = element("section", "settings-pane");
@@ -248,7 +249,7 @@ globalThis.A2EzSettingsUI = (() => {
       if (!message.textContent) message.textContent = "Defaults restored.";
     });
     document.getElementById("settings-close").addEventListener("click", () => dialog.close());
-    document.getElementById("settings-version").textContent = model.version;
+    document.getElementById("settings-version").textContent = mode.version ?? model.version;
     select("meter");
     sync();
     return {
