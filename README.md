@@ -4,6 +4,8 @@ A lightweight, replay-driven Aion 2 meter UI. Extract the A2Ez ZIP and open `A2E
 
 Each class has a matching bar color and badge. A2Ez displays the Aion 2 class PNGs from a local A2Tools folder when you load one. It uses the bundled Lucide glyphs as a fallback.
 
+Combat Power appears in cyan beside the player name when a replay provides `combatPower` or `cp` on the player record. Hover over the compact value for the exact amount. The Ludra demo uses example values.
+
 The built-in Ludra demo starts partway through a fight. Watch the boss HP drain, player bars fill, and party rows slide as ranks change. Hover over the HP percentage for the exact remaining and maximum HP. The play/pause button in the title stops or resumes playback. The demo starts paused when reduced motion is enabled.
 
 **DPS**, **DMG**, and **HPS** switch the rankings and footer aggregate. Click a player to see their rate, total, overall crit rate, and each skill's hits, crit rate, output and share of that player's output. In HPS mode these are healing stats. Select the same row again, press Escape, or use the close button to return to the meter.
@@ -31,7 +33,7 @@ An ID-based replay example loads as Punching Bag and shows Deadshot when the A2T
   "targetId": 2000000,
   "durationMs": 15000,
   "targetMaxHp": 45000,
-  "players": [{ "id": "ranger", "name": "MrEz", "classPrefix": 14 }],
+  "players": [{ "id": "ranger", "name": "MrEz", "classPrefix": 14, "combatPower": 240900 }],
   "events": [
     { "timeMs": 1300, "playerId": "ranger", "skillId": 14010001, "amount": 21500 }
   ]

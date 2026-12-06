@@ -42,6 +42,14 @@
     if (node.textContent !== value) node.textContent = value;
   }
 
+  function setCombatPower(node, power) {
+    node.hidden = !power;
+    const exact = power ? "Combat Power " + number.format(power) : "";
+    node.title = exact;
+    setText(node.firstElementChild, exact);
+    setText(node.lastElementChild, power ? shortNumber.format(power) : "");
+  }
+
   function formatTime(timeMs) {
     const seconds = Math.floor(timeMs / 1000);
     return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" +
@@ -72,14 +80,18 @@
     node.innerHTML = '<button type="button" class="player-row" aria-controls="breakdown" aria-expanded="false">' +
       '<span class="bar-track" aria-hidden="true"><span class="bar-fill"></span></span>' +
       '<span class="rank" aria-hidden="true"></span><span class="class-icon" role="img"></span>' +
-      '<span class="row-name"></span><span class="row-value"><span></span><small></small></span>' +
+      '<span class="row-identity"><span class="row-name"></span>' +
+      '<span class="combat-power" hidden><span class="sr-only"></span><span aria-hidden="true"></span></span></span>' +
+      '<span class="row-value"><span></span><small></small></span>' +
       '<span class="row-share"></span></button>';
 
     const button = node.firstElementChild;
-    const [track, rank, icon, name, rate, share] = button.children;
+    const [track, rank, icon, identity, rate, share] = button.children;
+    const [name, combatPower] = identity.children;
     const [value, unit] = rate.children;
     setText(name, player.name);
     name.title = player.name;
+    setCombatPower(combatPower, player.combatPower);
     share.title = "Share of party output";
     party.append(node);
     button.dataset.class = applyClassIcon(icon, player.class);
@@ -194,6 +206,7 @@
       breakdown.dataset.selection = currentKey;
       applyClassIcon(byId("player-icon"), player.class);
       setText(byId("player-name"), player.name);
+      setCombatPower(byId("detail-cp"), player.combatPower);
       setText(byId("player-class"), player.class);
       setText(byId("detail-metric"), healing ? "HPS" : "DPS");
       setText(byId("detail-total-label"), healing ? "Healing" : "Damage");

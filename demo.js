@@ -2,14 +2,14 @@
 
 window.A2EzDemo = (() => {
   const roster = [
-    ["ranger", "MrEz", "Ranger", 17200, ["Gale Arrow", "Rapid Shot", "Piercing Arrow"]],
-    ["assassin", "Vesper", "Assassin", 16600, ["Ambush", "Swift Edge", "Shadow Strike"]],
-    ["sorcerer", "Halcyon", "Sorcerer", 15200, ["Flame Bolt", "Ice Spear", "Arcane Burst"]],
-    ["gladiator", "Riven", "Gladiator", 12600, ["Overhead Slam", "Rending Blow", "Whirlwind"]],
-    ["chanter", "Solane", "Chanter", 9800, ["Impact Strike", "Sonic Swing", "Resonance"]],
-    ["cleric", "Aster", "Cleric", 7500, ["Earth Retribution", "Bolt", "Condemnation"]],
+    ["ranger", "MrEz", "Ranger", 240900, 17200, ["Gale Arrow", "Rapid Shot", "Piercing Arrow"]],
+    ["assassin", "Vesper", "Assassin", 232800, 16600, ["Ambush", "Swift Edge", "Shadow Strike"]],
+    ["sorcerer", "Halcyon", "Sorcerer", 227500, 15200, ["Flame Bolt", "Ice Spear", "Arcane Burst"]],
+    ["gladiator", "Riven", "Gladiator", 213600, 12600, ["Overhead Slam", "Rending Blow", "Whirlwind"]],
+    ["chanter", "Solane", "Chanter", 211200, 9800, ["Impact Strike", "Sonic Swing", "Resonance"]],
+    ["cleric", "Aster", "Cleric", 224700, 7500, ["Earth Retribution", "Bolt", "Condemnation"]],
   ];
-  const players = roster.map(([id, name, playerClass]) => ({ id, name, class: playerClass }));
+  const players = roster.map(([id, name, playerClass, combatPower]) => ({ id, name, class: playerClass, combatPower }));
   const durationMs = 128000;
   const events = [];
 
@@ -19,7 +19,7 @@ window.A2EzDemo = (() => {
     return seed / 4294967296;
   }
 
-  for (const [index, [playerId, , , baseDamage, skills]] of roster.entries()) {
+  for (const [index, [playerId, , , , baseDamage, skills]] of roster.entries()) {
     for (let timeMs = 450 + index * 75; timeMs < durationMs; timeMs += 480 + Math.round(random() * 420)) {
       if ((timeMs >= 43500 && timeMs < 47500) || (timeMs >= 88000 && timeMs < 92500)) continue;
 

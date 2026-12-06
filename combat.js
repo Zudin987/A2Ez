@@ -37,7 +37,12 @@ window.A2EzCombat = (() => {
       const rosterId = optionalId(player, "rosterClassId");
       if (!job && !prefix && !rosterId) throw new Error("Each player needs a class, classPrefix or rosterClassId.");
       playerIds.add(player.id);
-      return { id: player.id, name: player.name, class: job ?? classLabel(prefix, rosterId) };
+      return {
+        id: player.id,
+        name: player.name,
+        class: job ?? classLabel(prefix, rosterId),
+        combatPower: numericId(player.combatPower) ?? numericId(player.cp),
+      };
     });
 
     const events = raw.events.map((event) => {
