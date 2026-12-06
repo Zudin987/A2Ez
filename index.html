@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>A2Ez Combat Meter</title>
+  <link rel="stylesheet" href="meter.css">
+  <script src="combat.js" defer></script>
+  <script src="demo.js" defer></script>
+  <script src="meter.js" defer></script>
+</head>
+<body>
+  <main class="workspace" id="workspace">
+    <header class="app-header">
+      <div class="identity">
+        <span class="app-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h1>A2Ez <span>Combat Meter</span></h1>
+      </div>
+      <button class="utility-button" id="compact" type="button" aria-pressed="false">Compact view</button>
+    </header>
+
+    <div class="panels">
+      <section class="panel meter" aria-labelledby="fight-name">
+        <header class="panel-head">
+          <div class="encounter">
+            <span class="source" id="source">Demo replay</span>
+            <h2 id="fight-name"></h2>
+          </div>
+          <div class="clock">
+            <time id="clock">00:00</time>
+            <span class="status" id="status" role="status">Paused</span>
+          </div>
+        </header>
+
+        <div class="meter-controls">
+          <div class="metrics" role="group" aria-label="Meter metric">
+            <button type="button" data-metric="dps" aria-pressed="true">DPS</button>
+            <button type="button" data-metric="damage" aria-pressed="false">Damage</button>
+            <button type="button" data-metric="hps" aria-pressed="false">HPS</button>
+          </div>
+          <span class="party-size" id="party-size"></span>
+        </div>
+
+        <ol class="party" id="party" aria-label="Party ranking"></ol>
+
+        <footer class="replay">
+          <div class="replay-buttons">
+            <button class="play-button" id="play" type="button" aria-label="Play replay" title="Play replay"></button>
+            <button class="utility-button reset" id="restart" type="button">Restart</button>
+          </div>
+          <input id="seek" type="range" min="0" step="any" value="0" aria-label="Replay position">
+          <span class="duration" id="duration"></span>
+        </footer>
+      </section>
+
+      <section class="panel breakdown" id="breakdown" aria-labelledby="player-name">
+        <header class="panel-head">
+          <div class="player-heading">
+            <span class="class-icon" id="player-icon" aria-hidden="true"></span>
+            <div class="player-heading-text">
+              <h2 id="player-name"></h2>
+              <span id="player-class"></span>
+            </div>
+          </div>
+          <span class="detail-label">Skill breakdown</span>
+        </header>
+
+        <dl class="summary">
+          <div><dt id="detail-metric">DPS</dt><dd id="detail-value"></dd></div>
+          <div><dt>Party share</dt><dd id="detail-share"></dd></div>
+          <div><dt>Crit rate</dt><dd id="detail-crit"></dd></div>
+        </dl>
+
+        <div class="skill-section">
+          <table>
+            <thead>
+              <tr><th scope="col">Skill</th><th scope="col">Hits</th><th scope="col" id="skill-total-label">Damage</th></tr>
+            </thead>
+            <tbody id="skills"></tbody>
+          </table>
+          <p class="empty" id="empty-skills" hidden>No damage recorded yet.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="workspace-footer">
+      <button class="utility-button" id="import" type="button">Open replay</button>
+      <input id="replay-file" type="file" accept=".json,application/json" hidden>
+      <button class="utility-button" id="demo" type="button" hidden>Load demo</button>
+      <span id="import-message" role="status"></span>
+    </footer>
+  </main>
+</body>
+</html>
