@@ -2,7 +2,7 @@
 
 (() => {
   const { readFight, createReplay } = window.A2EzCombat;
-  const { draw: drawClassIcon } = window.A2EzClassIcons;
+  const { apply: applyClassIcon } = window.A2EzClassIcons;
   const byId = (id) => document.getElementById(id);
   const party = byId("party");
   const skills = byId("skills");
@@ -80,7 +80,7 @@
     name.title = player.name;
     share.title = "Share of party output";
     party.append(node);
-    button.dataset.class = drawClassIcon(icon, player.class);
+    button.dataset.class = applyClassIcon(icon, player.class);
 
     button.addEventListener("click", (event) => {
       if (!breakdown.hidden && selectedId === player.id) {
@@ -174,7 +174,7 @@
     const currentKey = JSON.stringify([player.id, healing]);
     if (currentKey !== breakdown.dataset.selection) {
       breakdown.dataset.selection = currentKey;
-      drawClassIcon(byId("player-icon"), player.class);
+      applyClassIcon(byId("player-icon"), player.class);
       setText(byId("player-name"), player.name);
       setText(byId("player-class"), player.class);
       setText(byId("detail-metric"), healing ? "HPS" : "DPS");

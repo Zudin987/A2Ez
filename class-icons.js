@@ -1,54 +1,174 @@
 "use strict";
 
 window.A2EzClassIcons = (() => {
-  // Original weapon and role symbols drawn on a 24 × 24 grid.
-  const drawings = {
-    gladiator: {
-      fill: "M19 3 L20 7 L9 18 L6 15 L16 4 Z M7 16 L8.5 17.5 L4.5 22 L2 20 Z",
-      line: "M20 3 L7 16 M4 13 L11.5 20.5 M13 4 L12 9",
-    },
-    templar: {
-      fill: "M12 4 L16 8 L12 15 L8 8 Z",
-      line: "M3.5 4 L12 2.5 L20.5 4 V11 C20.5 15 16.8 19 12 22 C7.2 19 3.5 15 3.5 11 Z M12 7 V18",
-    },
-    assassin: {
-      fill: "M3 3 L9 5 L14 11 L12 13 L6 9 Z M21 3 L18 9 L12 13 L10 11 L15 5 Z",
-      line: "M5.5 16.5 L8.5 19.5 M15.5 19.5 L18.5 16.5 M8.5 17.5 L15 11 M15.5 17.5 L9 11 M4.5 20.5 L7 18 M19.5 20.5 L17 18",
-    },
-    ranger: {
-      fill: "M22 12 L16.5 8.8 V15.2 Z M2 9 L6 10.5 L7 12 L6 13.5 L2 15 L3.5 12 Z",
-      line: "M7 2.8 C13 5.5 16 9 16 12 C16 15 13 18.5 7 21.2 M7 2.8 L9.5 12 L7 21.2 M5.5 12 H18",
-    },
-    sorcerer: {
-      fill: "M12 2 L13.2 5.2 L16.5 6.5 L13.2 7.7 L12 11 L10.8 7.7 L7.5 6.5 L10.8 5.2 Z",
-      line: "M12 21 C9 18 5 18 2.5 18.5 V10 C6 9 9.5 10.5 12 13 C14.5 10.5 18 9 21.5 10 V18.5 C19 18 15 18 12 21 Z M12 13 V21 M5.5 13.5 L8.5 14.5 M18.5 13.5 L15.5 14.5",
-    },
-    spiritmaster: {
-      fill: "M12 4 L16.5 11 L12 16 L7.5 11 Z M18 3 L20 5 L18 7 L16 5 Z",
-      line: "M4 8 C1.5 12 4 17.5 8 19 M20.5 9 C22 13 19.5 17.5 16 19 M8 20.5 H16 M12 8 L14 11 L12 13",
-    },
-    cleric: {
-      fill: "M10 3 H14 V7 H18 V11 H14 V16 H10 V11 H6 V7 H10 Z",
-      line: "M5 13 L3.5 15.5 L8 19.5 L12 21 L16 19.5 L20.5 15.5 L19 13 M5 4 L3 6 M19 4 L21 6",
-    },
-    chanter: {
-      fill: "M15 4 L17.5 2 L20 4.5 L18 7 Z M12 8 L14 9.5 L4.5 22 L3 20.5 Z",
-      line: "M16 4 C13 1 9 4 10 8 C11 11 16 12 20 8 M18 13 C18 16.5 15.5 18.5 13 18 M8 8 C8 6 6.5 5 5 6.5",
-    },
-    other: {
-      fill: "M12 6 L14 10 L18 12 L14 14 L12 18 L10 14 L6 12 L10 10 Z",
-      line: "M12 2 L22 12 L12 22 L2 12 Z",
-    },
+  // Lucide icons from 2f44fd7ca3943a86f73de4416ab316c8261eb232. See assets/lucide-LICENSE.txt.
+  const icons = {
+    gladiator: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m13 19 6-6" />
+        <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5" />
+        <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586" />
+        <path d="m16 16 4 4" />
+        <path d="m19 21 2-2" />
+        <path d="m5 14 4 4" />
+        <path d="m5 21-2-2" />
+        <path d="M7.5 16.5 4 20" />
+      </svg>
+    `,
+    templar: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    `,
+    assassin: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m12.5 17-.5-1-.5 1z" />
+        <path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z" />
+        <circle cx="15" cy="12" r="1" />
+        <circle cx="9" cy="12" r="1" />
+      </svg>
+    `,
+    ranger: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <circle cx="12" cy="12" r="6" />
+        <circle cx="12" cy="12" r="2" />
+      </svg>
+    `,
+    sorcerer: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />
+      </svg>
+    `,
+    spiritmaster: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20.341 6.484A10 10 0 0 1 10.266 21.85" />
+        <path d="M3.659 17.516A10 10 0 0 1 13.74 2.152" />
+        <circle cx="12" cy="12" r="3" />
+        <circle cx="19" cy="5" r="2" />
+        <circle cx="5" cy="19" r="2" />
+      </svg>
+    `,
+    cleric: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+        <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+      </svg>
+    `,
+    chanter: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+        <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+      </svg>
+    `,
+    other: `
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" />
+        <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" />
+        <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" />
+      </svg>
+    `,
   };
 
   function classKey(playerClass) {
     const key = playerClass.trim().toLowerCase().replace(/[\s_-]+/g, "");
     if (key === "marksman") return "ranger";
     if (key === "elementalist") return "spiritmaster";
-    return Object.hasOwn(drawings, key) ? key : "other";
+    return Object.hasOwn(icons, key) ? key : "other";
   }
 
-  function draw(container, playerClass) {
+  function apply(container, playerClass) {
     const key = classKey(playerClass);
     if (container.title === playerClass && container.dataset.class === key) return key;
 
@@ -56,24 +176,15 @@ window.A2EzClassIcons = (() => {
     container.title = playerClass;
     if (container.getAttribute("role") === "img") container.setAttribute("aria-label", playerClass);
 
-    const canvas = document.createElement("canvas");
-    canvas.className = "class-symbol";
-    canvas.width = canvas.height = 72;
-    canvas.setAttribute("aria-hidden", "true");
-    const brush = canvas.getContext("2d");
-    const color = getComputedStyle(container).color;
-    const { fill, line } = drawings[key];
-
-    brush.scale(3, 3);
-    brush.lineWidth = 1.35;
-    brush.lineCap = "round";
-    brush.lineJoin = "round";
-    brush.fillStyle = brush.strokeStyle = color;
-    brush.fill(new Path2D(fill));
-    brush.stroke(new Path2D(line));
-    container.replaceChildren(canvas);
+    const template = document.createElement("template");
+    template.innerHTML = icons[key].trim();
+    const icon = template.content.firstElementChild;
+    icon.classList.add("class-symbol");
+    icon.setAttribute("aria-hidden", "true");
+    icon.setAttribute("focusable", "false");
+    container.replaceChildren(icon);
     return key;
   }
 
-  return { draw };
+  return { apply };
 })();
