@@ -1,0 +1,30 @@
+name: Browser beta
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-beta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check scripts and preferences
+        run: |
+          for script in *.js; do node --check "$script" || exit 1; done
+          node --test tests/*.test.cjs
+      - name: Build and check browser ZIP
+        run: |
+          python3 scripts/build-beta.py
+          python3 -m zipfile -t dist/A2Ez-*.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: A2Ez-browser-beta
+          path: dist/A2Ez-*.zip
+          if-no-files-found: error

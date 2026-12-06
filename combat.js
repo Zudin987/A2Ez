@@ -68,8 +68,12 @@ window.A2EzCombat = (() => {
     });
     events.sort((left, right) => left.timeMs - right.timeMs);
 
+    const selfPlayerId = raw.selfPlayerId;
+    if (selfPlayerId !== undefined && !playerIds.has(selfPlayerId)) {
+      throw new Error("selfPlayerId must match a player id in the recording.");
+    }
     const hud = window.A2EzHudData.read(raw.hud, raw.durationMs);
-    return { encounter, targetId, durationMs: raw.durationMs, targetMaxHp: raw.targetMaxHp, players, events, hud };
+    return { encounter, targetId, durationMs: raw.durationMs, targetMaxHp: raw.targetMaxHp, players, events, hud, selfPlayerId };
   }
 
   function emptyStats() {
@@ -131,8 +135,12 @@ window.A2EzCombat = (() => {
       return { remaining: Math.max(0, fight.targetMaxHp - targetDamage), max: fight.targetMaxHp };
     }
 
+    function lastEventTime() {
+      return fight.events[cursor - 1]?.timeMs ?? 0;
+    }
+
     reset();
-    return { seek, rank, targetHp };
+    return { seek, rank, targetHp, lastEventTime };
   }
 
   return { readFight, createReplay };

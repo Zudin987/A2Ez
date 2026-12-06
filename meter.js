@@ -5,6 +5,7 @@
   const { apply: applyClassIcon } = window.A2EzClassIcons;
   const gameData = window.A2EzGameData;
   const features = window.A2EzFeatures;
+  const settings = window.A2EzSettings;
   const byId = (id) => document.getElementById(id);
   const party = byId("party");
   const skills = byId("skills");
@@ -15,7 +16,8 @@
   const partyTotal = byId("party-total");
   const playButton = byId("play");
   const seek = byId("seek");
-  const opacity = byId("opacity");
+  const replayPlay = byId("replay-play");
+  const settingsDialog = byId("settings");
   const metricButtons = [...document.querySelectorAll("[data-metric]")];
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -26,10 +28,14 @@
   const shortNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
   const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
 
+  let storage;
+  try { storage = window.localStorage; } catch { /* Settings can still apply for this session. */ }
+  let preferences = settings.load(storage);
+  let selfId;
   let fight;
   let replay;
   let position = 0;
-  let metric = "dps";
+  let metric = preferences.metric;
   let selectedId;
   let demo = false;
   let playing = false;
@@ -44,7 +50,7 @@
   }
 
   function setCombatPower(node, power) {
-    node.hidden = !power;
+    node.hidden = !preferences.showCp || !power;
     const exact = power ? "Combat Power " + number.format(power) : "";
     node.title = exact;
     setText(node.firstElementChild, exact);
@@ -62,9 +68,37 @@
     replayToggle.setAttribute("aria-expanded", String(open));
   }
 
-  function applyOpacity() {
-    document.documentElement.style.setProperty("--panel-opacity", String(opacity.valueAsNumber / 100));
-    setText(byId("opacity-value"), opacity.value + "%");
+  function animates() {
+    return !preferences.reduceMotion && !reducedMotion.matches;
+  }
+
+  function updateControls() {
+    playButton.hidden = !preferences.showPlay;
+    byId("ping-display").hidden = !preferences.showPing;
+    byId("fps-display").hidden = !preferences.showFps;
+    byId("feature-vitals").hidden = !preferences.showPing && !preferences.showFps;
+    features.configure(preferences);
+    byId("feature-strip").hidden = byId("feature-vitals").hidden && byId("hud-toggle").hidden;
+    byId("meter-dock").hidden = !preferences.showMeter;
+    for (const button of metricButtons) button.setAttribute("aria-pressed", String(button.dataset.metric === metric));
+
+    if (!fight) return;
+    selfId = settings.ownPlayer(fight, preferences.playerName);
+    fight.players.forEach((player, index) => {
+      const row = rows.get(player.id);
+      const label = preferences.anonymous ? "Player " + (index + 1) : player.name;
+      setText(row.name, label);
+      row.name.title = label;
+      row.button.dataset.self = String(player.id === selfId);
+      setCombatPower(row.combatPower, player.combatPower);
+      row.share.hidden = !preferences.showShare;
+      if (!animates()) row.animation?.cancel();
+    });
+    const showHp = preferences.showHp && fight.targetMaxHp;
+    byId("target-frame").hidden = !showHp;
+    byId("target-value").hidden = !showHp;
+    byId("detail-cp").hidden = !preferences.showCp;
+    delete breakdown.dataset.selection;
   }
 
   function closeDetails(restoreFocus = true) {
@@ -90,9 +124,6 @@
     const [track, rank, icon, identity, rate, share] = button.children;
     const [name, combatPower] = identity.children;
     const [value, unit] = rate.children;
-    setText(name, player.name);
-    name.title = player.name;
-    setCombatPower(combatPower, player.combatPower);
     share.title = "Share of party output";
     party.append(node);
     button.dataset.class = applyClassIcon(icon, player.class);
@@ -108,7 +139,7 @@
       if (event.detail === 0) byId("close-details").focus();
     });
 
-    return { node, button, rank, icon, fill: track.firstElementChild, rate, value, unit, share, animation: null };
+    return { node, button, rank, icon, fill: track.firstElementChild, rate, value, unit, share, name, combatPower, animation: null };
   }
 
   function orderRows(ranked, animate) {
@@ -116,7 +147,7 @@
     if (nextOrder.every((row, index) => party.children[index] === row.node)) return;
 
     const focus = party.contains(document.activeElement) ? document.activeElement : null;
-    const previous = animate && !reducedMotion.matches
+    const previous = animate && animates()
       ? nextOrder.map((row) => row.node.getBoundingClientRect().top)
       : null;
 
@@ -206,13 +237,13 @@
     if (currentKey !== breakdown.dataset.selection) {
       breakdown.dataset.selection = currentKey;
       applyClassIcon(byId("player-icon"), player.class);
-      setText(byId("player-name"), player.name);
+      setText(byId("player-name"), rows.get(player.id).name.textContent);
       setCombatPower(byId("detail-cp"), player.combatPower);
       setText(byId("player-class"), player.class);
       setText(byId("detail-metric"), healing ? "HPS" : "DPS");
       setText(byId("detail-total-label"), healing ? "Healing" : "Damage");
       setText(byId("skill-total-label"), healing ? "Healing / share" : "Damage / share");
-      if (!reducedMotion.matches) {
+      if (animates()) {
         const section = skills.closest(".skill-section");
         for (const animation of section.getAnimations()) animation.cancel();
         section.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 190, easing: "ease-out" });
@@ -241,16 +272,36 @@
     const ranked = replay.rank(metric);
     const leader = ranked[0].value;
     const total = ranked.reduce((sum, { value }) => sum + value, 0);
-    const unit = metric === "damage" ? "" : "/s";
+    const unit = metric !== "damage" && preferences.rateSuffix ? "/s" : "";
+    const format = preferences.compactNumbers ? shortNumber : number;
     setText(byId("party-total-label"), partyLabels[metric]);
-    setText(byId("party-total-value"), shortNumber.format(total) + unit);
+    setText(byId("party-total-value"), format.format(total) + unit);
     partyTotal.title = number.format(total) + unit;
-    orderRows(ranked, animate);
 
+    const empty = byId("meter-empty");
+    let emptyReason = "";
+    if (preferences.partyOnly && ranked.length === 1) emptyReason = "Rankings hidden for solo replays.";
+    else if (preferences.idleDelay && position - replay.lastEventTime() >= preferences.idleDelay * 1000) {
+      emptyReason = "Rankings hidden during combat inactivity.";
+    }
+    empty.hidden = !preferences.showMeter || !emptyReason;
+    setText(empty, emptyReason);
+    const visible = preferences.showMeter && !emptyReason ?
+      settings.visibleRanks(ranked, preferences.maxPlayers, preferences.pinSelf ? selfId : undefined) : [];
+    const visibleIds = new Set(visible.map(({ player }) => player.id));
+    const focused = party.contains(document.activeElement);
+    for (const [id, row] of rows) row.node.hidden = !visibleIds.has(id);
+    if (focused && !party.contains(document.activeElement)) replayToggle.focus({ preventScroll: true });
+    if (!breakdown.hidden && !visibleIds.has(selectedId)) closeDetails(false);
+    orderRows(visible, animate);
+    visible.forEach(({ player }, index) => {
+      rows.get(player.id).button.dataset.pattern = index % 2 ? "shifted" : "base";
+    });
     ranked.forEach(({ player, value }, index) => {
+      if (!visibleIds.has(player.id)) return;
       const row = rows.get(player.id);
       setText(row.rank, String(index + 1));
-      setText(row.value, shortNumber.format(value));
+      setText(row.value, format.format(value));
       setText(row.unit, unit);
       setText(row.share, total ? percent.format(value / total) : "–");
       row.rate.title = number.format(value) + unit;
@@ -275,6 +326,7 @@
     playButton.classList.toggle("playing", playing);
     playButton.title = label;
     playButton.setAttribute("aria-label", label);
+    setText(replayPlay, playing ? "Pause" : "Play");
     const source = demo ? "Demo" : "Replay";
     const state = playing ? "Playing" : complete ? "Complete" : "Paused";
     setText(byId("replay-source"), source);
@@ -282,15 +334,17 @@
   }
 
   function tick(now) {
-    position = Math.min(fight.durationMs, now - elapsedAtStart);
-    if (position >= fight.durationMs) {
+    position = Math.min(fight.durationMs, (now - elapsedAtStart) * preferences.speed);
+    if (position >= fight.durationMs && preferences.loop) {
+      moveTo(0);
+    } else if (position >= fight.durationMs) {
       playing = false;
       animationFrame = 0;
       render();
       updatePlayback();
       return;
     }
-    if (now - lastPaint >= 125) {
+    if (now - lastPaint >= preferences.updateMs) {
       lastPaint = now;
       render();
     }
@@ -299,7 +353,7 @@
 
   function moveTo(timeMs) {
     position = timeMs;
-    if (playing) elapsedAtStart = performance.now() - position;
+    if (playing) elapsedAtStart = performance.now() - position / preferences.speed;
     render(false);
     updatePlayback();
   }
@@ -310,7 +364,7 @@
     playing = next;
     if (playing) {
       if (position >= fight.durationMs) moveTo(0);
-      elapsedAtStart = performance.now() - position;
+      elapsedAtStart = performance.now() - position / preferences.speed;
       lastPaint = 0;
       animationFrame = requestAnimationFrame(tick);
     } else {
@@ -335,8 +389,7 @@
     rows.clear();
     for (const player of fight.players) rows.set(player.id, createRow(player));
     setText(byId("fight-name"), gameData.targetName(fight.targetId, fight.encounter));
-    byId("target-frame").hidden = !fight.targetMaxHp;
-    byId("target-value").hidden = !fight.targetMaxHp;
+    updateControls();
     setText(byId("duration"), formatTime(fight.durationMs));
     byId("demo").hidden = isDemo;
     seek.max = String(fight.durationMs);
@@ -348,10 +401,11 @@
     setText(byId("import-message"), "");
     loadReplay(readFight(window.A2EzDemo), true);
     setReplayControls(false);
-    if (!reducedMotion.matches) setPlaying(true);
+    if (preferences.autoPlay && animates()) setPlaying(true);
   }
 
   playButton.addEventListener("click", () => setPlaying(!playing));
+  replayPlay.addEventListener("click", () => setPlaying(!playing));
   seek.addEventListener("input", () => moveTo(seek.valueAsNumber));
   byId("restart").addEventListener("click", () => {
     moveTo(0);
@@ -360,7 +414,16 @@
   replayToggle.addEventListener("click", () => setReplayControls(replayControls.hidden));
   byId("close-details").addEventListener("click", () => closeDetails());
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+    if (settingsDialog.open) return;
+    if (event.key !== "Escape") {
+      if (!preferences.shortcuts || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+          event.target.closest("input, textarea, select, [contenteditable]")) return;
+      const key = event.key.toLowerCase();
+      if (key === "p") setPlaying(!playing);
+      if (key === "r") setReplayControls(replayControls.hidden);
+      if (key === "s") settingsUI.open();
+      return;
+    }
     if (!breakdown.hidden) {
       closeDetails();
     } else if (!features.close() && !replayControls.hidden) {
@@ -377,22 +440,18 @@
     });
   }
 
-  const opacityKey = "a2ez.windowOpacity";
-  try {
-    const saved = Number(localStorage.getItem(opacityKey));
-    if (saved >= Number(opacity.min) && saved <= Number(opacity.max)) opacity.value = String(saved);
-  } catch {
-    // File previews can run with storage disabled.
-  }
-  applyOpacity();
-  opacity.addEventListener("input", applyOpacity);
-  opacity.addEventListener("change", () => {
-    try {
-      localStorage.setItem(opacityKey, opacity.value);
-    } catch {
-      // Opacity still applies for the current session.
+  const settingsUI = window.A2EzSettingsUI.init(preferences, (next) => {
+    if (next.speed !== preferences.speed && playing) {
+      const now = performance.now();
+      position = Math.min(fight.durationMs, (now - elapsedAtStart) * preferences.speed);
+      elapsedAtStart = now - position / next.speed;
     }
-  });
+    if (next.metric !== preferences.metric) metric = next.metric;
+    preferences = next;
+    updateControls();
+    render(false);
+  }, (next) => settings.save(storage, next));
+  byId("settings-open").addEventListener("click", settingsUI.open);
 
   const fileInput = byId("replay-file");
   byId("import").addEventListener("click", () => fileInput.click());
@@ -453,4 +512,5 @@
   });
 
   loadDemo();
+  if (preferences.openTools) features.open();
 })();

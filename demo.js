@@ -80,5 +80,5 @@ window.A2EzDemo = (() => {
       { name: "Spacetime Rift", startMs: 99000 },
     ],
   };
-  return { encounter: "Ludra · Hard", durationMs, targetMaxHp, players, events, hud };
+  return { encounter: "Ludra · Hard", durationMs, targetMaxHp, players, events, hud, selfPlayerId: "ranger" };
 })();

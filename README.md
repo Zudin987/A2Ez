@@ -10,9 +10,31 @@ The built-in Ludra demo starts partway through a fight. Watch the boss HP drain,
 
 **DPS**, **DMG**, and **HPS** switch the rankings and footer aggregate. Click a player to see their rate, total, overall crit rate, and each skill's hits, crit rate, output and share of that player's output. In HPS mode these are healing stats. Select the same row again, press Escape, or use the close button to return to the meter.
 
-The sliders icon in the title opens the replay controls, file picker and window opacity setting. Opacity affects the meter and skill window backgrounds while keeping the text fully visible. The browser saves the setting when local storage is available.
+The sliders icon opens replay controls and file pickers. The gear opens **A2Ez Settings**. Changes apply immediately and the browser saves preferences when local storage is available. Export a settings JSON to share your layout or move it to another browser.
 
-This version runs on recorded or synthetic combat events. Aion 2 live capture and a native always-on-top window are outside this UI implementation.
+| Section | Controls |
+| --- | --- |
+| Meter | Starting metric, row limit, pin your row, party and inactivity filters, CP, share, HP, number formatting, and player name anonymization |
+| Appearance | Vertical anchor, side or stacked details, row density, width, spacing, font, palette, opacity, bar colors and textures, title and skill icon size, and motion |
+| Tools | Meter visibility, Tools dock, ping, 30-second average FPS, and individual replay tools |
+| Advanced | Auto-play, loop, playback speed, update interval, and keyboard shortcuts |
+
+Use **P** to play or pause, **R** to open replay controls, and **S** to open settings. **Esc** closes the active dialog or panel. Set your character name for recordings without a local player ID if you want to pin your own row or apply a texture to it. Pinning keeps the player's actual rank and leaves totals and shares based on the full roster.
+
+This version runs in the browser on recorded or synthetic combat events. The live add-ons use A2Tools for game capture and for game-window visibility and plugin permissions.
+
+## Browser beta
+
+The **Browser beta** workflow checks the JavaScript and attaches the offline ZIP to the Actions run. Extract the ZIP and open `A2Ez.html` inside the versioned folder. Keep the files together. The build contains the browser replay meter and demo.
+
+Build the same ZIP locally with Python 3. Run the settings tests with Node.js 22 or later.
+
+```sh
+node --test tests/*.test.cjs
+python scripts/build-beta.py
+```
+
+The archive is written to `dist/`.
 
 ## Combat Tools
 
@@ -68,7 +90,7 @@ An ID-based replay example loads as Punching Bag and shows Deadshot when the A2T
 
 ## Replay files
 
-Use **Open replay** to load a local JSON file. Combat time and event timestamps are in milliseconds. Each event represents one hit or heal. The event type defaults to `damage`, and the critical flag defaults to `false`. The meter computes DPS and HPS over the elapsed fight time, with a one-second minimum denominator. Files are processed locally.
+Use **Open replay** to load a local JSON file. Combat time and event timestamps are in milliseconds. Each event represents one hit or heal. The event type defaults to `damage`, and the critical flag defaults to `false`. Optionally add `selfPlayerId` at the top level to identify the local player by their roster ID. The meter computes DPS and HPS over the elapsed fight time, with a one-second minimum denominator. Files are processed locally.
 
 For a recording of a single target that starts at full health, include its positive integer `targetMaxHp` to show the HP strip. The meter subtracts damage events from that value. Replays without the field still load, with the HP strip hidden.
 

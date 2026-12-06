@@ -7,6 +7,7 @@
   <title>A2Ez Combat Meter</title>
   <link rel="stylesheet" href="meter.css">
   <link rel="stylesheet" href="hud-features.css">
+  <link rel="stylesheet" href="settings.css">
   <script src="hud-metrics.js" defer></script>
   <script src="hud-data.js" defer></script>
   <script src="a2tools-data.js" defer></script>
@@ -14,6 +15,8 @@
   <script src="demo.js" defer></script>
   <script src="class-icons.js" defer></script>
   <script src="hud-features.js" defer></script>
+  <script src="settings.js" defer></script>
+  <script src="settings-ui.js" defer></script>
   <script src="meter.js" defer></script>
 </head>
 <body>
@@ -30,6 +33,7 @@
         <button class="options-button" id="replay-toggle" type="button" aria-label="Replay controls" aria-controls="replay-controls" aria-expanded="false" title="Replay controls">
           <span aria-hidden="true"></span>
         </button>
+        <button class="options-button settings-button" id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" title="Settings"></button>
         <span class="sr-only" id="status" role="status">Demo · Paused</span>
       </header>
 
@@ -47,8 +51,9 @@
       </div>
 
       <ol class="party" id="party" aria-label="Party ranking"></ol>
+      <p class="empty meter-empty" id="meter-empty" hidden></p>
 
-      <div class="meter-dock">
+      <div class="meter-dock" id="meter-dock">
         <div class="metrics" role="group" aria-label="Meter metric">
           <button type="button" data-metric="dps" aria-pressed="true">DPS</button>
           <button type="button" data-metric="damage" aria-pressed="false">DMG</button>
@@ -60,16 +65,17 @@
         </div>
       </div>
 
-      <div class="feature-strip">
-        <div class="feature-vitals">
-          <span>Ping <strong id="hud-ping">–</strong></span>
-          <span>Avg FPS <strong id="hud-fps" title="Average game FPS over the last 30 seconds">–</strong></span>
+      <div class="feature-strip" id="feature-strip">
+        <div class="feature-vitals" id="feature-vitals">
+          <span id="ping-display">Ping <strong id="hud-ping">–</strong></span>
+          <span id="fps-display">Avg FPS <strong id="hud-fps" title="Average game FPS over the last 30 seconds">–</strong></span>
         </div>
         <button class="utility-button" id="hud-toggle" type="button" aria-controls="hud-tools" aria-expanded="false">Tools</button>
       </div>
 
       <div class="replay" id="replay-controls" hidden>
         <div class="replay-timeline">
+          <button class="utility-button" id="replay-play" type="button">Play</button>
           <button class="utility-button" id="restart" type="button">Restart</button>
           <input id="seek" type="range" min="0" step="any" value="0" aria-label="Replay position">
           <span class="duration" id="duration"></span>
@@ -82,11 +88,6 @@
           <button class="utility-button" id="demo" type="button" hidden>Load demo</button>
         </div>
         <p class="data-status" id="data-status" role="status"></p>
-        <div class="display-settings">
-          <label for="opacity">Window opacity</label>
-          <input id="opacity" type="range" min="50" max="100" step="1" value="88">
-          <output id="opacity-value" for="opacity">88%</output>
-        </div>
         <p id="import-message" role="status"></p>
       </div>
     </section>
@@ -147,5 +148,27 @@
     </section>
     </div>
   </main>
+
+  <dialog class="settings-window hud-window" id="settings" aria-labelledby="settings-title">
+    <header class="window-heading">
+      <span class="meter-emblem" aria-hidden="true"></span>
+      <h2 id="settings-title">A2Ez Settings</h2>
+      <span id="settings-version"></span>
+      <button type="button" class="close-button" id="settings-close" aria-label="Close settings"></button>
+    </header>
+    <nav class="settings-nav" id="settings-nav" aria-label="Settings sections"></nav>
+    <div class="settings-content" id="settings-panels">
+      <h3 id="settings-heading"></h3>
+    </div>
+    <footer class="settings-footer">
+      <p id="settings-message" role="status"></p>
+      <div class="settings-actions">
+        <button type="button" class="utility-button" id="settings-import">Import</button>
+        <input type="file" id="settings-file" accept=".json,application/json" hidden>
+        <button type="button" class="utility-button" id="settings-export">Export</button>
+        <button type="button" class="utility-button" id="settings-reset">Restore defaults</button>
+      </div>
+    </footer>
+  </dialog>
 </body>
 </html>
