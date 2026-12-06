@@ -11,6 +11,7 @@
   const targetTrack = byId("target-track");
   const playButton = byId("play");
   const seek = byId("seek");
+  const opacity = byId("opacity");
   const metricButtons = [...document.querySelectorAll("[data-metric]")];
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -56,6 +57,11 @@
   function setReplayControls(open) {
     replayControls.hidden = !open;
     replayToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function applyOpacity() {
+    document.documentElement.style.setProperty("--panel-opacity", String(opacity.valueAsNumber / 100));
+    setText(byId("opacity-value"), opacity.value + "%");
   }
 
   function closeDetails(restoreFocus = true) {
@@ -273,7 +279,8 @@
     rows.clear();
     for (const player of fight.players) rows.set(player.id, createRow(player));
     setText(byId("fight-name"), fight.encounter);
-    byId("target").hidden = !fight.targetMaxHp;
+    targetTrack.hidden = !fight.targetMaxHp;
+    byId("target-value").hidden = !fight.targetMaxHp;
     setText(byId("duration"), formatTime(fight.durationMs));
     byId("demo").hidden = isDemo;
     seek.max = String(fight.durationMs);
@@ -309,10 +316,28 @@
   for (const button of metricButtons) {
     button.addEventListener("click", () => {
       metric = button.dataset.metric;
+      setText(byId("column-metric"), metricLabels[metric]);
       for (const item of metricButtons) item.setAttribute("aria-pressed", String(item === button));
       render();
     });
   }
+
+  const opacityKey = "a2ez.windowOpacity";
+  try {
+    const saved = Number(localStorage.getItem(opacityKey));
+    if (saved >= Number(opacity.min) && saved <= Number(opacity.max)) opacity.value = String(saved);
+  } catch {
+    // File previews can run with storage disabled.
+  }
+  applyOpacity();
+  opacity.addEventListener("input", applyOpacity);
+  opacity.addEventListener("change", () => {
+    try {
+      localStorage.setItem(opacityKey, opacity.value);
+    } catch {
+      // Opacity still applies for the current session.
+    }
+  });
 
   const fileInput = byId("replay-file");
   byId("import").addEventListener("click", () => fileInput.click());
