@@ -11,85 +11,85 @@
   <script src="meter.js" defer></script>
 </head>
 <body>
-  <main class="workspace" id="workspace">
-    <header class="app-header">
-      <div class="identity">
-        <span class="app-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <h1>A2Ez <span>Combat Meter</span></h1>
-      </div>
-      <button class="utility-button" id="compact" type="button" aria-pressed="false">Compact view</button>
-    </header>
+  <main class="workspace">
+    <h1 class="sr-only">A2Ez Combat Meter</h1>
 
-    <div class="panels">
-      <section class="panel meter" aria-labelledby="fight-name">
-        <header class="panel-head">
-          <div class="encounter">
-            <span class="source" id="source">Demo replay</span>
-            <h2 id="fight-name"></h2>
-          </div>
-          <div class="clock">
-            <time id="clock">00:00</time>
-            <span class="status" id="status" role="status">Paused</span>
-          </div>
-        </header>
-
-        <div class="meter-controls">
-          <div class="metrics" role="group" aria-label="Meter metric">
-            <button type="button" data-metric="dps" aria-pressed="true">DPS</button>
-            <button type="button" data-metric="damage" aria-pressed="false">Damage</button>
-            <button type="button" data-metric="hps" aria-pressed="false">HPS</button>
-          </div>
-          <span class="party-size" id="party-size"></span>
+    <section class="meter" aria-labelledby="fight-name">
+      <header class="encounter">
+        <div class="encounter-line">
+          <span class="wordmark" aria-hidden="true">A2<span>Ez</span></span>
+          <h2 id="fight-name"></h2>
+          <time id="clock">00:00</time>
         </div>
-
-        <ol class="party" id="party" aria-label="Party ranking"></ol>
-
-        <footer class="replay">
-          <div class="replay-buttons">
-            <button class="play-button" id="play" type="button" aria-label="Play replay" title="Play replay"></button>
-            <button class="utility-button reset" id="restart" type="button">Restart</button>
+        <div class="target" id="target" hidden>
+          <div class="target-track" id="target-track" role="progressbar" aria-label="Target HP" aria-valuemin="0" aria-valuemax="100">
+            <span class="target-trail" aria-hidden="true"></span>
+            <span class="target-fill" aria-hidden="true"></span>
           </div>
+          <span class="target-value" id="target-value" aria-hidden="true"></span>
+        </div>
+      </header>
+
+      <ol class="party" id="party" aria-label="Party ranking"></ol>
+
+      <div class="meter-dock">
+        <div class="metrics" role="group" aria-label="Meter metric">
+          <button type="button" data-metric="dps" aria-pressed="true">DPS</button>
+          <button type="button" data-metric="damage" aria-pressed="false">DMG</button>
+          <button type="button" data-metric="hps" aria-pressed="false">HPS</button>
+        </div>
+        <div class="dock-actions">
+          <span class="status" id="status" role="status">Demo · Paused</span>
+          <button class="play-button" id="play" type="button" aria-label="Play replay" title="Play replay"></button>
+          <button class="options-button" id="replay-toggle" type="button" aria-label="Replay controls" aria-controls="replay-controls" aria-expanded="false" title="Replay controls">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="replay" id="replay-controls" hidden>
+        <div class="replay-timeline">
+          <button class="utility-button" id="restart" type="button">Restart</button>
           <input id="seek" type="range" min="0" step="any" value="0" aria-label="Replay position">
           <span class="duration" id="duration"></span>
-        </footer>
-      </section>
-
-      <section class="panel breakdown" id="breakdown" aria-labelledby="player-name">
-        <header class="panel-head">
-          <div class="player-heading">
-            <span class="class-icon" id="player-icon" aria-hidden="true"></span>
-            <div class="player-heading-text">
-              <h2 id="player-name"></h2>
-              <span id="player-class"></span>
-            </div>
-          </div>
-          <span class="detail-label">Skill breakdown</span>
-        </header>
-
-        <dl class="summary">
-          <div><dt id="detail-metric">DPS</dt><dd id="detail-value"></dd></div>
-          <div><dt>Party share</dt><dd id="detail-share"></dd></div>
-          <div><dt>Crit rate</dt><dd id="detail-crit"></dd></div>
-        </dl>
-
-        <div class="skill-section">
-          <table>
-            <thead>
-              <tr><th scope="col">Skill</th><th scope="col">Hits</th><th scope="col" id="skill-total-label">Damage</th></tr>
-            </thead>
-            <tbody id="skills"></tbody>
-          </table>
-          <p class="empty" id="empty-skills" hidden>No damage recorded yet.</p>
         </div>
-      </section>
-    </div>
+        <div class="replay-files">
+          <button class="utility-button" id="import" type="button">Open replay</button>
+          <input id="replay-file" type="file" accept=".json,application/json" hidden>
+          <button class="utility-button" id="demo" type="button" hidden>Load demo</button>
+        </div>
+        <p id="import-message" role="status"></p>
+      </div>
+    </section>
 
-    <footer class="workspace-footer">
-      <button class="utility-button" id="import" type="button">Open replay</button>
-      <input id="replay-file" type="file" accept=".json,application/json" hidden>
-      <button class="utility-button" id="demo" type="button" hidden>Load demo</button>
-      <span id="import-message" role="status"></span>
-    </footer>
+    <section class="breakdown" id="breakdown" aria-labelledby="player-name" hidden>
+      <header class="detail-head">
+        <div class="player-heading">
+          <span class="class-icon" id="player-icon" aria-hidden="true"></span>
+          <div>
+            <h2 id="player-name"></h2>
+            <span id="player-class"></span>
+          </div>
+        </div>
+        <button class="close-button" id="close-details" type="button" aria-label="Close skill breakdown" title="Close skill breakdown">×</button>
+      </header>
+
+      <dl class="summary">
+        <div><dt id="detail-metric">DPS</dt><dd id="detail-value"></dd></div>
+        <div><dt>Party share</dt><dd id="detail-share"></dd></div>
+        <div><dt>Crit rate</dt><dd id="detail-crit"></dd></div>
+      </dl>
+
+      <div class="skill-section">
+        <table>
+          <thead>
+            <tr><th scope="col">Skill</th><th scope="col">Hits</th><th scope="col" id="skill-total-label">Damage</th></tr>
+          </thead>
+          <tbody id="skills"></tbody>
+        </table>
+        <p class="empty" id="empty-skills" hidden>No damage recorded yet.</p>
+      </div>
+    </section>
   </main>
 </body>
 </html>

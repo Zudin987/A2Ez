@@ -2,7 +2,9 @@
 
 A lightweight, replay-driven Aion 2 meter UI. Open `index.html` in a modern browser. It uses local files and requires no install or server.
 
-The built-in Ludra demo starts paused. Press **Play** to see the DPS bars update and party ranks reorder as the fight unfolds. Click a player for skill totals, hit counts and crit rate. The **Damage** and **HPS** buttons switch the meter and breakdown to the corresponding totals. **Compact view** fits the meter into a narrow window, and selecting a player opens their full breakdown.
+The built-in Ludra demo starts partway through a fight. Watch the boss HP drain, player bars fill, and party rows slide as ranks change. Press the play/pause button to stop or resume it. The demo starts paused when reduced motion is enabled. Click any player to open their skill totals, hit counts and crit rate. Press Escape or use the close button to return to the standalone meter.
+
+**DPS**, **DMG**, and **HPS** switch the rankings and breakdown. The **Replay controls** button (⋯) opens the timeline, restart and file picker.
 
 This version runs on recorded or synthetic combat events. Aion 2 live capture and a native always-on-top window are outside this UI implementation.
 
@@ -10,10 +12,13 @@ This version runs on recorded or synthetic combat events. Aion 2 live capture an
 
 Use **Open replay** to load a local JSON file. Combat time and event timestamps are in milliseconds. Each event represents one hit or heal. The event type defaults to `damage`, and the critical flag defaults to `false`. The meter computes DPS and HPS over the elapsed fight time, with a one-second minimum denominator. Files are processed locally.
 
+For a recording of a single target that starts at full health, include its positive integer `targetMaxHp` to show the HP strip. The meter subtracts damage events from that value. Replays without the field still load, with the HP strip hidden.
+
 ```json
 {
   "encounter": "Practice",
   "durationMs": 15000,
+  "targetMaxHp": 45000,
   "players": [
     { "id": "ranger", "name": "MrEz", "class": "Ranger" }
   ],

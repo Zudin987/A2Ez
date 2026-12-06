@@ -7,6 +7,9 @@ window.A2EzCombat = (() => {
         !Array.isArray(raw.players) || raw.players.length === 0 || !Array.isArray(raw.events)) {
       throw new Error("Expected an encounter, durationMs, players and events.");
     }
+    if (raw.targetMaxHp !== undefined && (!Number.isSafeInteger(raw.targetMaxHp) || raw.targetMaxHp < 1)) {
+      throw new Error("targetMaxHp must be a positive whole number.");
+    }
 
     const playerIds = new Set();
     const players = raw.players.map((player) => {
@@ -39,7 +42,7 @@ window.A2EzCombat = (() => {
     });
     events.sort((left, right) => left.timeMs - right.timeMs);
 
-    return { encounter: raw.encounter, durationMs: raw.durationMs, players, events };
+    return { encounter: raw.encounter, durationMs: raw.durationMs, targetMaxHp: raw.targetMaxHp, players, events };
   }
 
   function emptyStats() {
@@ -50,6 +53,7 @@ window.A2EzCombat = (() => {
     let playerStats;
     let cursor;
     let position;
+    let targetDamage;
 
     function reset() {
       playerStats = new Map(fight.players.map((player) => [
@@ -57,6 +61,7 @@ window.A2EzCombat = (() => {
       ]));
       cursor = 0;
       position = -1;
+      targetDamage = 0;
     }
 
     function seek(timeMs) {
@@ -76,6 +81,7 @@ window.A2EzCombat = (() => {
         stats.total += event.amount;
         stats.hits++;
         stats.criticals += Number(event.critical);
+        if (event.type === "damage") targetDamage += event.amount;
       }
     }
 
@@ -89,8 +95,13 @@ window.A2EzCombat = (() => {
       }).sort((left, right) => right.value - left.value || left.index - right.index);
     }
 
+    function targetHpRatio() {
+      if (!fight.targetMaxHp) return null;
+      return Math.max(0, 1 - targetDamage / fight.targetMaxHp);
+    }
+
     reset();
-    return { seek, rank };
+    return { seek, rank, targetHpRatio };
   }
 
   return { readFight, createReplay };

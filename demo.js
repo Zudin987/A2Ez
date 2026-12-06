@@ -48,5 +48,6 @@ window.A2EzDemo = (() => {
     }
   }
 
-  return { encounter: "Ludra · Hard", durationMs, players, events };
+  const targetMaxHp = events.reduce((total, event) => total + (event.type === "healing" ? 0 : event.amount), 0);
+  return { encounter: "Ludra · Hard", durationMs, targetMaxHp, players, events };
 })();

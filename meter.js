@@ -3,9 +3,12 @@
 (() => {
   const { readFight, createReplay } = window.A2EzCombat;
   const byId = (id) => document.getElementById(id);
-  const workspace = byId("workspace");
   const party = byId("party");
   const skills = byId("skills");
+  const breakdown = byId("breakdown");
+  const replayToggle = byId("replay-toggle");
+  const replayControls = byId("replay-controls");
+  const targetTrack = byId("target-track");
   const playButton = byId("play");
   const seek = byId("seek");
   const metricButtons = [...document.querySelectorAll("[data-metric]")];
@@ -28,6 +31,7 @@
   let position = 0;
   let metric = "dps";
   let selectedId;
+  let demo = false;
   let playing = false;
   let animationFrame = 0;
   let elapsedAtStart = 0;
@@ -49,36 +53,43 @@
     setText(icon, playerClass.slice(0, 2).toUpperCase());
   }
 
-  function setCompact(compact) {
-    workspace.classList.toggle("compact", compact);
-    byId("compact").setAttribute("aria-pressed", String(compact));
-    setText(byId("compact"), compact ? "Full view" : "Compact view");
-    byId("breakdown").hidden = compact;
+  function setReplayControls(open) {
+    replayControls.hidden = !open;
+    replayToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function closeDetails(restoreFocus = true) {
+    breakdown.hidden = true;
+    const row = rows.get(selectedId);
+    if (row) {
+      row.button.setAttribute("aria-expanded", "false");
+      if (restoreFocus) row.button.focus({ preventScroll: true });
+    }
   }
 
   function createRow(player) {
     const node = document.createElement("li");
-    node.innerHTML = '<button type="button" class="player-row" aria-controls="breakdown" aria-pressed="false">' +
+    node.innerHTML = '<button type="button" class="player-row" aria-controls="breakdown" aria-expanded="false">' +
+      '<span class="bar-track" aria-hidden="true"><span class="bar-fill"></span></span>' +
       '<span class="rank" aria-hidden="true"></span><span class="class-icon" aria-hidden="true"></span>' +
-      '<span class="player-label"><span class="row-name"></span>' +
-      '<span class="bar-track" aria-hidden="true"><span class="bar-fill"></span></span></span>' +
-      '<span class="row-value"></span><span class="row-share"></span></button>';
+      '<span class="row-name"></span><span class="row-value"><span></span><small></small></span>' +
+      '<span class="row-share"></span></button>';
 
     const button = node.firstElementChild;
-    const [rank, icon, label, value, share] = button.children;
-    const [name, track] = label.children;
+    const [track, rank, icon, name, rate, share] = button.children;
+    const [value, unit] = rate.children;
     setClassIcon(icon, player.class);
     button.dataset.class = icon.dataset.class;
     setText(name, player.name);
 
     button.addEventListener("click", () => {
       selectedId = player.id;
-      if (byId("breakdown").hidden) setCompact(false);
+      breakdown.hidden = false;
       render();
     });
 
     party.append(node);
-    return { node, button, rank, fill: track.firstElementChild, value, share, animation: null };
+    return { node, button, rank, fill: track.firstElementChild, rate, value, unit, share, animation: null };
   }
 
   function orderRows(ranked, animate) {
@@ -105,7 +116,7 @@
         if (!offsets[index]) return;
         row.animation = row.node.animate(
           [{ transform: "translateY(" + offsets[index] + "px)" }, { transform: "translateY(0)" }],
-          { duration: 230, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+          { duration: 205, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
         );
       });
     }
@@ -145,7 +156,6 @@
   function renderDetails(selected, total) {
     const { player, value, stats } = selected;
     const currentKey = JSON.stringify([player.id, metric]);
-    const breakdown = byId("breakdown");
     if (currentKey !== breakdown.dataset.selection) {
       breakdown.dataset.selection = currentKey;
       setClassIcon(byId("player-icon"), player.class);
@@ -153,7 +163,7 @@
       setText(byId("player-class"), player.class);
       setText(byId("detail-metric"), metricLabels[metric]);
       setText(byId("skill-total-label"), metric === "hps" ? "Healing" : "Damage");
-      if (!reducedMotion.matches && !breakdown.hidden) {
+      if (!reducedMotion.matches) {
         const section = skills.closest(".skill-section");
         for (const animation of section.getAnimations()) animation.cancel();
         section.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 190, easing: "ease-out" });
@@ -165,6 +175,14 @@
     renderSkills(stats.skills, metric === "hps");
   }
 
+  function renderTarget() {
+    const ratio = replay.targetHpRatio();
+    if (ratio === null) return;
+    targetTrack.style.setProperty("--hp", String(ratio));
+    targetTrack.setAttribute("aria-valuenow", (ratio * 100).toFixed(1));
+    setText(byId("target-value"), percent.format(ratio));
+  }
+
   function render(animate = true) {
     replay.seek(position);
     const ranked = replay.rank(metric);
@@ -174,20 +192,20 @@
 
     ranked.forEach(({ player, value }, index) => {
       const row = rows.get(player.id);
-      setText(row.rank, String(index + 1).padStart(2, "0"));
+      setText(row.rank, String(index + 1));
       setText(row.value, shortNumber.format(value));
+      setText(row.unit, metric === "damage" ? "" : "/s");
       setText(row.share, total ? percent.format(value / total) : "–");
-      row.value.title = number.format(value) + " " + metricLabels[metric];
+      row.rate.title = number.format(value) + " " + metricLabels[metric];
       row.fill.style.transform = "scaleX(" + (leader ? value / leader : 0) + ")";
-      row.button.setAttribute("aria-pressed", String(player.id === selectedId));
+      row.button.setAttribute("aria-expanded", String(!breakdown.hidden && player.id === selectedId));
     });
 
-    renderDetails(ranked.find(({ player }) => player.id === selectedId), total);
+    if (!breakdown.hidden) renderDetails(ranked.find(({ player }) => player.id === selectedId), total);
+    renderTarget();
     setText(byId("clock"), formatTime(position));
     seek.value = String(position);
     seek.setAttribute("aria-valuetext", formatTime(position) + " of " + formatTime(fight.durationMs));
-    const progress = (position / fight.durationMs) * 100;
-    seek.style.setProperty("--progress", progress + "%");
   }
 
   function updatePlayback() {
@@ -198,7 +216,8 @@
     playButton.setAttribute("aria-label", label);
     const status = byId("status");
     status.classList.toggle("running", playing);
-    setText(status, playing ? "Playing" : complete ? "Complete" : "Paused");
+    const state = playing ? "Playing" : complete ? "Complete" : "Paused";
+    setText(status, (demo ? "Demo" : "Replay") + " · " + state);
   }
 
   function tick(now) {
@@ -245,26 +264,28 @@
     playing = false;
     fight = nextFight;
     replay = createReplay(fight);
+    demo = isDemo;
+    closeDetails(false);
     selectedId = fight.players[0].id;
-    delete byId("breakdown").dataset.selection;
+    delete breakdown.dataset.selection;
 
     party.replaceChildren();
     rows.clear();
     for (const player of fight.players) rows.set(player.id, createRow(player));
     setText(byId("fight-name"), fight.encounter);
-    setText(byId("source"), isDemo ? "Demo replay" : "Imported replay");
-    setText(byId("party-size"), number.format(fight.players.length) +
-      (fight.players.length === 1 ? " player" : " players"));
+    byId("target").hidden = !fight.targetMaxHp;
     setText(byId("duration"), formatTime(fight.durationMs));
     byId("demo").hidden = isDemo;
     seek.max = String(fight.durationMs);
-    moveTo(isDemo ? 34000 : 0);
+    moveTo(isDemo ? 38000 : 0);
   }
 
   function loadDemo() {
     importRequest++;
     setText(byId("import-message"), "");
     loadReplay(readFight(window.A2EzDemo), true);
+    setReplayControls(false);
+    if (!reducedMotion.matches) setPlaying(true);
   }
 
   playButton.addEventListener("click", () => setPlaying(!playing));
@@ -273,7 +294,17 @@
     moveTo(0);
     setPlaying(true);
   });
-  byId("compact").addEventListener("click", () => setCompact(!byId("breakdown").hidden));
+  replayToggle.addEventListener("click", () => setReplayControls(replayControls.hidden));
+  byId("close-details").addEventListener("click", () => closeDetails());
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!breakdown.hidden) {
+      closeDetails();
+    } else if (!replayControls.hidden) {
+      setReplayControls(false);
+      replayToggle.focus();
+    }
+  });
 
   for (const button of metricButtons) {
     button.addEventListener("click", () => {
@@ -285,7 +316,10 @@
 
   const fileInput = byId("replay-file");
   byId("import").addEventListener("click", () => fileInput.click());
-  byId("demo").addEventListener("click", loadDemo);
+  byId("demo").addEventListener("click", () => {
+    loadDemo();
+    replayToggle.focus();
+  });
   fileInput.addEventListener("change", async () => {
     const [file] = fileInput.files;
     fileInput.value = "";
@@ -296,6 +330,7 @@
       const nextFight = readFight(JSON.parse(await file.text()));
       if (request !== importRequest) return;
       loadReplay(nextFight, false);
+      byId("import").focus();
       setText(byId("import-message"), "");
     } catch (error) {
       if (request !== importRequest) return;
