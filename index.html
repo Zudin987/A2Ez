@@ -19,10 +19,13 @@
       <header class="window-heading">
         <span class="meter-emblem" aria-hidden="true"></span>
         <h2 id="meter-title">Party Combat</h2>
-        <time id="clock" aria-label="Elapsed combat time">00:00</time>
+        <span class="replay-source" id="replay-source">Demo</span>
+        <time id="clock" aria-label="Elapsed combat time" title="Elapsed combat time">00:00</time>
+        <button class="play-button" id="play" type="button" aria-label="Play replay" title="Play replay"></button>
         <button class="options-button" id="replay-toggle" type="button" aria-label="Replay controls" aria-controls="replay-controls" aria-expanded="false" title="Replay controls">
           <span aria-hidden="true"></span>
         </button>
+        <span class="sr-only" id="status" role="status">Demo · Paused</span>
       </header>
 
       <div class="encounter">
@@ -46,8 +49,10 @@
           <button type="button" data-metric="damage" aria-pressed="false">DMG</button>
           <button type="button" data-metric="hps" aria-pressed="false">HPS</button>
         </div>
-        <span class="status" id="status" role="status">Demo · Paused</span>
-        <button class="play-button" id="play" type="button" aria-label="Play replay" title="Play replay"></button>
+        <div class="party-total" id="party-total">
+          <span id="party-total-label">Party DPS</span>
+          <strong id="party-total-value">0</strong>
+        </div>
       </div>
 
       <div class="replay" id="replay-controls" hidden>
@@ -83,15 +88,20 @@
       </header>
 
       <dl class="summary">
-        <div><dt id="detail-metric">DPS</dt><dd id="detail-value"></dd></div>
-        <div><dt>Party share</dt><dd id="detail-share"></dd></div>
+        <div><dt id="detail-metric">DPS</dt><dd id="detail-rate"></dd></div>
+        <div><dt id="detail-total-label">Damage</dt><dd id="detail-total"></dd></div>
         <div><dt>Crit rate</dt><dd id="detail-crit"></dd></div>
       </dl>
 
       <div class="skill-section">
         <table>
           <thead>
-            <tr><th scope="col">Skill</th><th scope="col">Hits</th><th scope="col" id="skill-total-label">Damage</th></tr>
+            <tr>
+              <th scope="col">Skill</th>
+              <th scope="col">Hits</th>
+              <th scope="col">Crit</th>
+              <th scope="col" id="skill-total-label">Damage</th>
+            </tr>
           </thead>
           <tbody id="skills"></tbody>
         </table>

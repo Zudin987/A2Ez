@@ -10,6 +10,7 @@
   const replayToggle = byId("replay-toggle");
   const replayControls = byId("replay-controls");
   const targetTrack = byId("target-track");
+  const partyTotal = byId("party-total");
   const playButton = byId("play");
   const seek = byId("seek");
   const opacity = byId("opacity");
@@ -18,7 +19,7 @@
 
   const rows = new Map();
   const skillRows = new Map();
-  const metricLabels = { dps: "DPS", damage: "Damage", hps: "HPS" };
+  const partyLabels = { dps: "Party DPS", damage: "Party damage", hps: "Party HPS" };
   const number = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
   const shortNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
   const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
@@ -76,13 +77,20 @@
     const [track, rank, icon, name, rate, share] = button.children;
     const [value, unit] = rate.children;
     setText(name, player.name);
+    name.title = player.name;
+    share.title = "Share of party output";
     party.append(node);
     button.dataset.class = drawClassIcon(icon, player.class);
 
-    button.addEventListener("click", () => {
+    button.addEventListener("click", (event) => {
+      if (!breakdown.hidden && selectedId === player.id) {
+        closeDetails(false);
+        return;
+      }
       selectedId = player.id;
       breakdown.hidden = false;
       render();
+      if (event.detail === 0) byId("close-details").focus();
     });
 
     return { node, button, rank, fill: track.firstElementChild, rate, value, unit, share, animation: null };
@@ -118,7 +126,8 @@
     }
   }
 
-  function renderSkills(entries, healing) {
+  function renderSkills(stats, healing) {
+    const entries = stats.skills;
     const sorted = [...entries.values()].sort((left, right) =>
       right.total - left.total || left.name.localeCompare(right.name));
 
@@ -138,44 +147,60 @@
         label.scope = "row";
         setText(label, skill.name);
         row.append(label);
-        skillRows.set(skill.name, { row, hits: row.insertCell(), total: row.insertCell() });
+        const hits = row.insertCell();
+        const crit = row.insertCell();
+        const output = row.insertCell();
+        output.className = "skill-output";
+        const amount = document.createElement("span");
+        const share = document.createElement("small");
+        output.append(amount, share);
+        skillRows.set(skill.name, { row, hits, crit, amount, share });
       }
-      const { row, hits, total } = skillRows.get(skill.name);
+      const { row, hits, crit, amount, share } = skillRows.get(skill.name);
       setText(hits, number.format(skill.hits));
-      setText(total, number.format(skill.total));
+      setText(crit, percent.format(skill.criticals / skill.hits));
+      setText(amount, number.format(skill.total));
+      setText(share, percent.format(skill.total / stats.total));
+      share.title = healing ? "Share of this player's healing" : "Share of this player's damage";
       if (skills.children[index] !== row) {
         skills.insertBefore(row, skills.children[index] ?? null);
       }
     });
   }
 
-  function renderDetails(selected, total) {
-    const { player, value, stats } = selected;
-    const currentKey = JSON.stringify([player.id, metric]);
+  function renderDetails(selected) {
+    const { player, rate, stats } = selected;
+    const healing = metric === "hps";
+    const currentKey = JSON.stringify([player.id, healing]);
     if (currentKey !== breakdown.dataset.selection) {
       breakdown.dataset.selection = currentKey;
       drawClassIcon(byId("player-icon"), player.class);
       setText(byId("player-name"), player.name);
       setText(byId("player-class"), player.class);
-      setText(byId("detail-metric"), metricLabels[metric]);
-      setText(byId("skill-total-label"), metric === "hps" ? "Healing" : "Damage");
+      setText(byId("detail-metric"), healing ? "HPS" : "DPS");
+      setText(byId("detail-total-label"), healing ? "Healing" : "Damage");
+      setText(byId("skill-total-label"), healing ? "Healing / share" : "Damage / share");
       if (!reducedMotion.matches) {
         const section = skills.closest(".skill-section");
         for (const animation of section.getAnimations()) animation.cancel();
         section.animate([{ opacity: 0.55 }, { opacity: 1 }], { duration: 190, easing: "ease-out" });
       }
     }
-    setText(byId("detail-value"), number.format(value));
-    setText(byId("detail-share"), total ? percent.format(value / total) : "–");
+    setText(byId("detail-rate"), number.format(rate));
+    setText(byId("detail-total"), number.format(stats.total));
     setText(byId("detail-crit"), stats.hits ? percent.format(stats.criticals / stats.hits) : "–");
-    renderSkills(stats.skills, metric === "hps");
+    renderSkills(stats, healing);
   }
 
   function renderTarget() {
-    const ratio = replay.targetHpRatio();
-    if (ratio === null) return;
+    const hp = replay.targetHp();
+    if (!hp) return;
+    const ratio = hp.remaining / hp.max;
+    const amount = number.format(hp.remaining) + " / " + number.format(hp.max) + " HP";
     targetTrack.style.setProperty("--hp", String(ratio));
     targetTrack.setAttribute("aria-valuenow", (ratio * 100).toFixed(1));
+    targetTrack.setAttribute("aria-valuetext", amount);
+    byId("target-value").title = amount;
     setText(byId("target-value"), percent.format(ratio));
   }
 
@@ -184,24 +209,31 @@
     const ranked = replay.rank(metric);
     const leader = ranked[0].value;
     const total = ranked.reduce((sum, { value }) => sum + value, 0);
+    const unit = metric === "damage" ? "" : "/s";
+    setText(byId("party-total-label"), partyLabels[metric]);
+    setText(byId("party-total-value"), shortNumber.format(total) + unit);
+    partyTotal.title = number.format(total) + unit;
     orderRows(ranked, animate);
 
     ranked.forEach(({ player, value }, index) => {
       const row = rows.get(player.id);
       setText(row.rank, String(index + 1));
       setText(row.value, shortNumber.format(value));
-      setText(row.unit, metric === "damage" ? "" : "/s");
+      setText(row.unit, unit);
       setText(row.share, total ? percent.format(value / total) : "–");
-      row.rate.title = number.format(value) + " " + metricLabels[metric];
+      row.rate.title = number.format(value) + unit;
       row.fill.style.transform = "scaleX(" + (leader ? value / leader : 0) + ")";
       row.button.setAttribute("aria-expanded", String(!breakdown.hidden && player.id === selectedId));
     });
 
-    if (!breakdown.hidden) renderDetails(ranked.find(({ player }) => player.id === selectedId), total);
+    if (!breakdown.hidden) renderDetails(ranked.find(({ player }) => player.id === selectedId));
     renderTarget();
-    setText(byId("clock"), formatTime(position));
+    const time = formatTime(position);
+    const clock = byId("clock");
+    setText(clock, time);
+    clock.setAttribute("aria-label", "Elapsed combat time " + time);
     seek.value = String(position);
-    seek.setAttribute("aria-valuetext", formatTime(position) + " of " + formatTime(fight.durationMs));
+    seek.setAttribute("aria-valuetext", time + " of " + formatTime(fight.durationMs));
   }
 
   function updatePlayback() {
@@ -210,10 +242,10 @@
     playButton.classList.toggle("playing", playing);
     playButton.title = label;
     playButton.setAttribute("aria-label", label);
-    const status = byId("status");
-    status.classList.toggle("running", playing);
+    const source = demo ? "Demo" : "Replay";
     const state = playing ? "Playing" : complete ? "Complete" : "Paused";
-    setText(status, (demo ? "Demo" : "Replay") + " · " + state);
+    setText(byId("replay-source"), source);
+    setText(byId("status"), source + " · " + state);
   }
 
   function tick(now) {

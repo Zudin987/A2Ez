@@ -73,11 +73,12 @@ window.A2EzCombat = (() => {
         const event = fight.events[cursor++];
         const stats = playerStats.get(event.playerId)[event.type];
         if (!stats.skills.has(event.skill)) {
-          stats.skills.set(event.skill, { name: event.skill, total: 0, hits: 0 });
+          stats.skills.set(event.skill, { name: event.skill, total: 0, hits: 0, criticals: 0 });
         }
         const skill = stats.skills.get(event.skill);
         skill.total += event.amount;
         skill.hits++;
+        skill.criticals += Number(event.critical);
         stats.total += event.amount;
         stats.hits++;
         stats.criticals += Number(event.critical);
@@ -90,18 +91,19 @@ window.A2EzCombat = (() => {
       const elapsedSeconds = Math.max(position / 1000, 1);
       return fight.players.map((player, index) => {
         const stats = playerStats.get(player.id)[type];
-        const value = metric === "damage" ? stats.total : stats.total / elapsedSeconds;
-        return { player, stats, value, index };
+        const rate = stats.total / elapsedSeconds;
+        const value = metric === "damage" ? stats.total : rate;
+        return { player, stats, rate, value, index };
       }).sort((left, right) => right.value - left.value || left.index - right.index);
     }
 
-    function targetHpRatio() {
+    function targetHp() {
       if (!fight.targetMaxHp) return null;
-      return Math.max(0, 1 - targetDamage / fight.targetMaxHp);
+      return { remaining: Math.max(0, fight.targetMaxHp - targetDamage), max: fight.targetMaxHp };
     }
 
     reset();
-    return { seek, rank, targetHpRatio };
+    return { seek, rank, targetHp };
   }
 
   return { readFight, createReplay };
