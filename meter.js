@@ -2,6 +2,7 @@
 
 (() => {
   const { readFight, createReplay } = window.A2EzCombat;
+  const { draw: drawClassIcon } = window.A2EzClassIcons;
   const byId = (id) => document.getElementById(id);
   const party = byId("party");
   const skills = byId("skills");
@@ -18,11 +19,6 @@
   const rows = new Map();
   const skillRows = new Map();
   const metricLabels = { dps: "DPS", damage: "Damage", hps: "HPS" };
-  const classColors = new Map([
-    ["ranger", "ranger"], ["assassin", "assassin"], ["sorcerer", "sorcerer"],
-    ["gladiator", "gladiator"], ["templar", "templar"], ["spiritmaster", "spiritmaster"],
-    ["chanter", "chanter"], ["cleric", "cleric"],
-  ]);
   const number = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
   const shortNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
   const percent = new Intl.NumberFormat("en", { style: "percent", maximumFractionDigits: 1 });
@@ -49,11 +45,6 @@
       String(seconds % 60).padStart(2, "0");
   }
 
-  function setClassIcon(icon, playerClass) {
-    icon.dataset.class = classColors.get(playerClass.toLowerCase()) ?? "other";
-    setText(icon, playerClass.slice(0, 2).toUpperCase());
-  }
-
   function setReplayControls(open) {
     replayControls.hidden = !open;
     replayToggle.setAttribute("aria-expanded", String(open));
@@ -77,16 +68,16 @@
     const node = document.createElement("li");
     node.innerHTML = '<button type="button" class="player-row" aria-controls="breakdown" aria-expanded="false">' +
       '<span class="bar-track" aria-hidden="true"><span class="bar-fill"></span></span>' +
-      '<span class="rank" aria-hidden="true"></span><span class="class-icon" aria-hidden="true"></span>' +
+      '<span class="rank" aria-hidden="true"></span><span class="class-icon" role="img"></span>' +
       '<span class="row-name"></span><span class="row-value"><span></span><small></small></span>' +
       '<span class="row-share"></span></button>';
 
     const button = node.firstElementChild;
     const [track, rank, icon, name, rate, share] = button.children;
     const [value, unit] = rate.children;
-    setClassIcon(icon, player.class);
-    button.dataset.class = icon.dataset.class;
     setText(name, player.name);
+    party.append(node);
+    button.dataset.class = drawClassIcon(icon, player.class);
 
     button.addEventListener("click", () => {
       selectedId = player.id;
@@ -94,7 +85,6 @@
       render();
     });
 
-    party.append(node);
     return { node, button, rank, fill: track.firstElementChild, rate, value, unit, share, animation: null };
   }
 
@@ -164,7 +154,7 @@
     const currentKey = JSON.stringify([player.id, metric]);
     if (currentKey !== breakdown.dataset.selection) {
       breakdown.dataset.selection = currentKey;
-      setClassIcon(byId("player-icon"), player.class);
+      drawClassIcon(byId("player-icon"), player.class);
       setText(byId("player-name"), player.name);
       setText(byId("player-class"), player.class);
       setText(byId("detail-metric"), metricLabels[metric]);
@@ -279,7 +269,7 @@
     rows.clear();
     for (const player of fight.players) rows.set(player.id, createRow(player));
     setText(byId("fight-name"), fight.encounter);
-    targetTrack.hidden = !fight.targetMaxHp;
+    byId("target-frame").hidden = !fight.targetMaxHp;
     byId("target-value").hidden = !fight.targetMaxHp;
     setText(byId("duration"), formatTime(fight.durationMs));
     byId("demo").hidden = isDemo;
@@ -316,7 +306,6 @@
   for (const button of metricButtons) {
     button.addEventListener("click", () => {
       metric = button.dataset.metric;
-      setText(byId("column-metric"), metricLabels[metric]);
       for (const item of metricButtons) item.setAttribute("aria-pressed", String(item === button));
       render();
     });

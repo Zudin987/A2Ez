@@ -2,9 +2,11 @@
 
 A lightweight, replay-driven Aion 2 meter UI. Open `index.html` in a modern browser. It uses local files and requires no install or server.
 
+Each of the eight Global classes has an original weapon or role icon in a beveled badge. Its DPS, damage and healing bars share the icon’s color, including after players change rank. The selected player’s icon also appears in the skill window.
+
 The built-in Ludra demo starts partway through a fight. Watch the boss HP drain, player bars fill, and party rows slide as ranks change. Press the play/pause button to stop or resume it. The demo starts paused when reduced motion is enabled. Click any player to open their skill totals, hit counts and crit rate. Press Escape or use the close button to return to the standalone meter.
 
-**DPS**, **DMG**, and **HPS** switch the rankings and breakdown. The **Replay controls** button (⋯) opens the timeline, file picker and window opacity slider. Opacity affects the meter and skill window backgrounds while keeping the text fully visible. The browser saves the setting when local storage is available.
+**DPS**, **DMG**, and **HPS** switch the rankings and breakdown. The sliders icon in the title opens the replay controls, file picker and window opacity setting. Opacity affects the meter and skill window backgrounds while keeping the text fully visible. The browser saves the setting when local storage is available.
 
 This version runs on recorded or synthetic combat events. Aion 2 live capture and a native always-on-top window are outside this UI implementation.
 

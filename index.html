@@ -8,13 +8,14 @@
   <link rel="stylesheet" href="meter.css">
   <script src="combat.js" defer></script>
   <script src="demo.js" defer></script>
+  <script src="class-icons.js" defer></script>
   <script src="meter.js" defer></script>
 </head>
 <body>
   <main class="workspace">
     <h1 class="sr-only">A2Ez Combat Meter</h1>
 
-    <section class="meter hud-window" aria-labelledby="meter-title">
+    <section class="meter" aria-labelledby="meter-title">
       <header class="window-heading">
         <span class="meter-emblem" aria-hidden="true"></span>
         <h2 id="meter-title">Party Combat</h2>
@@ -29,17 +30,14 @@
           <h3 id="fight-name"></h3>
           <span class="target-value" id="target-value" hidden></span>
         </div>
-        <div class="target-track" id="target-track" role="progressbar" aria-label="Target HP" aria-valuemin="0" aria-valuemax="100" hidden>
-          <span class="target-trail" aria-hidden="true"></span>
-          <span class="target-fill" aria-hidden="true"></span>
+        <div class="target-frame" id="target-frame" hidden>
+          <div class="target-track" id="target-track" role="progressbar" aria-label="Target HP" aria-valuemin="0" aria-valuemax="100">
+            <span class="target-trail" aria-hidden="true"></span>
+            <span class="target-fill" aria-hidden="true"></span>
+          </div>
         </div>
       </div>
 
-      <div class="rank-head" aria-hidden="true">
-        <span>Party Member</span>
-        <span id="column-metric">DPS</span>
-        <span>Share</span>
-      </div>
       <ol class="party" id="party" aria-label="Party ranking"></ol>
 
       <div class="meter-dock">
