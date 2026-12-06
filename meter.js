@@ -3,6 +3,7 @@
 (() => {
   const { readFight, createReplay } = window.A2EzCombat;
   const { apply: applyClassIcon } = window.A2EzClassIcons;
+  const gameData = window.A2EzGameData;
   const byId = (id) => document.getElementById(id);
   const party = byId("party");
   const skills = byId("skills");
@@ -35,6 +36,7 @@
   let elapsedAtStart = 0;
   let lastPaint = 0;
   let importRequest = 0;
+  let dataRequest = 0;
 
   function setText(node, value) {
     if (node.textContent !== value) node.textContent = value;
@@ -93,7 +95,7 @@
       if (event.detail === 0) byId("close-details").focus();
     });
 
-    return { node, button, rank, fill: track.firstElementChild, rate, value, unit, share, animation: null };
+    return { node, button, rank, icon, fill: track.firstElementChild, rate, value, unit, share, animation: null };
   }
 
   function orderRows(ranked, animate) {
@@ -128,24 +130,33 @@
 
   function renderSkills(stats, healing) {
     const entries = stats.skills;
-    const sorted = [...entries.values()].sort((left, right) =>
-      right.total - left.total || left.name.localeCompare(right.name));
+    const ranked = Array.from(entries, ([key, skill]) => ({ key, skill, name: gameData.skillName(skill.id, skill.name) }));
+    ranked.sort((left, right) => right.skill.total - left.skill.total || left.name.localeCompare(right.name));
 
-    byId("empty-skills").hidden = sorted.length > 0;
+    byId("empty-skills").hidden = ranked.length > 0;
     setText(byId("empty-skills"), healing ? "No healing recorded yet." : "No damage recorded yet.");
 
-    for (const [name, { row }] of skillRows) {
-      if (entries.has(name)) continue;
+    for (const [key, { row }] of skillRows) {
+      if (entries.has(key)) continue;
       row.remove();
-      skillRows.delete(name);
+      skillRows.delete(key);
     }
 
-    sorted.forEach((skill, index) => {
-      if (!skillRows.has(skill.name)) {
+    ranked.forEach(({ key, skill, name }, index) => {
+      if (!skillRows.has(key)) {
         const row = document.createElement("tr");
         const label = document.createElement("th");
         label.scope = "row";
-        setText(label, skill.name);
+        if (skill.id) label.title = "Skill ID: " + skill.id;
+        const group = document.createElement("span");
+        group.className = "skill-label";
+        const icon = new Image();
+        icon.alt = "";
+        icon.hidden = true;
+        icon.onload = () => { icon.hidden = icon.naturalWidth === 0; };
+        const text = document.createElement("span");
+        group.append(icon, text);
+        label.append(group);
         row.append(label);
         const hits = row.insertCell();
         const crit = row.insertCell();
@@ -154,9 +165,16 @@
         const amount = document.createElement("span");
         const share = document.createElement("small");
         output.append(amount, share);
-        skillRows.set(skill.name, { row, hits, crit, amount, share });
+        skillRows.set(key, { row, icon, text, hits, crit, amount, share });
       }
-      const { row, hits, crit, amount, share } = skillRows.get(skill.name);
+      const { row, icon, text, hits, crit, amount, share } = skillRows.get(key);
+      const iconUrl = gameData.skillIcon(skill.id);
+      if (icon.getAttribute("src") !== (iconUrl ?? null)) {
+        icon.hidden = true;
+        if (iconUrl) icon.src = iconUrl;
+        else icon.removeAttribute("src");
+      }
+      setText(text, name);
       setText(hits, number.format(skill.hits));
       setText(crit, percent.format(skill.criticals / skill.hits));
       setText(amount, number.format(skill.total));
@@ -300,7 +318,7 @@
     party.replaceChildren();
     rows.clear();
     for (const player of fight.players) rows.set(player.id, createRow(player));
-    setText(byId("fight-name"), fight.encounter);
+    setText(byId("fight-name"), gameData.targetName(fight.targetId, fight.encounter));
     byId("target-frame").hidden = !fight.targetMaxHp;
     byId("target-value").hidden = !fight.targetMaxHp;
     setText(byId("duration"), formatTime(fight.durationMs));
@@ -382,6 +400,39 @@
       if (request !== importRequest) return;
       const reason = error instanceof SyntaxError ? "Choose a valid JSON replay." : error.message;
       setText(byId("import-message"), "Couldn't open replay. " + reason);
+    }
+  });
+
+  const folderInput = byId("a2tools-folder");
+  const dataStatus = byId("data-status");
+  byId("import-assets").addEventListener("click", () => folderInput.click());
+  folderInput.addEventListener("change", async () => {
+    const files = [...folderInput.files];
+    folderInput.value = "";
+    if (files.length === 0) return;
+
+    const request = ++dataRequest;
+    setText(dataStatus, "Reading A2Tools data…");
+    try {
+      const catalog = await gameData.readFolder(files);
+      if (request !== dataRequest) return;
+      gameData.use(catalog);
+      for (const player of fight.players) applyClassIcon(rows.get(player.id).icon, player.class);
+      delete breakdown.dataset.selection;
+      setText(byId("fight-name"), gameData.targetName(fight.targetId, fight.encounter));
+      render(false);
+
+      const counts = [
+        [catalog.badges.size, "class emblem", "class emblems"],
+        [catalog.skills.size, "skill name", "skill names"],
+        [catalog.npcs.size, "NPC name", "NPC names"],
+        [catalog.skillIcons.size, "skill icon ID", "skill icon IDs"],
+      ];
+      const summary = counts.filter(([count]) => count > 0).map(([count, one, many]) =>
+        number.format(count) + " " + (count === 1 ? one : many));
+      setText(dataStatus, "Loaded " + summary.join(" · "));
+    } catch (error) {
+      if (request === dataRequest) setText(dataStatus, error.message);
     }
   });
 

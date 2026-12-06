@@ -1,40 +1,61 @@
 "use strict";
 
 window.A2EzCombat = (() => {
+  const { numericId, classLabel } = window.A2EzGameData;
+
+  function optionalId(raw, field) {
+    const id = numericId(raw[field]);
+    if (raw[field] !== undefined && !id) throw new Error(field + " must be a positive whole number.");
+    return id;
+  }
+
+  function label(value) {
+    return typeof value === "string" ? value.trim() || undefined : undefined;
+  }
+
   function readFight(raw) {
-    if (!raw || typeof raw.encounter !== "string" || !raw.encounter.trim() ||
-        !Number.isSafeInteger(raw.durationMs) || raw.durationMs < 1 ||
+    if (!raw || !Number.isSafeInteger(raw.durationMs) || raw.durationMs < 1 ||
         !Array.isArray(raw.players) || raw.players.length === 0 || !Array.isArray(raw.events)) {
-      throw new Error("Expected an encounter, durationMs, players and events.");
+      throw new Error("Expected durationMs, players and events.");
     }
     if (raw.targetMaxHp !== undefined && (!Number.isSafeInteger(raw.targetMaxHp) || raw.targetMaxHp < 1)) {
       throw new Error("targetMaxHp must be a positive whole number.");
     }
 
+    const encounter = label(raw.encounter);
+    const targetId = optionalId(raw, "targetId");
+    if (!encounter && !targetId) throw new Error("Expected an encounter name or targetId.");
+
     const playerIds = new Set();
     const players = raw.players.map((player) => {
       if (!player || typeof player.id !== "string" || !player.id.trim() ||
-          playerIds.has(player.id) || typeof player.name !== "string" || !player.name.trim() ||
-          typeof player.class !== "string" || !player.class.trim()) {
-        throw new Error("Each player needs a unique id, a name and a class.");
+          playerIds.has(player.id) || typeof player.name !== "string" || !player.name.trim()) {
+        throw new Error("Each player needs a unique id and a name.");
       }
+      const job = label(player.class);
+      const prefix = optionalId(player, "classPrefix");
+      const rosterId = optionalId(player, "rosterClassId");
+      if (!job && !prefix && !rosterId) throw new Error("Each player needs a class, classPrefix or rosterClassId.");
       playerIds.add(player.id);
-      return { id: player.id, name: player.name, class: player.class };
+      return { id: player.id, name: player.name, class: job ?? classLabel(prefix, rosterId) };
     });
 
     const events = raw.events.map((event) => {
       if (!event || !Number.isSafeInteger(event.timeMs) || event.timeMs < 0 ||
           event.timeMs > raw.durationMs || !playerIds.has(event.playerId) ||
-          typeof event.skill !== "string" || !event.skill.trim() ||
           !Number.isSafeInteger(event.amount) || event.amount <= 0 ||
           (event.type !== undefined && event.type !== "damage" && event.type !== "healing") ||
           (event.critical !== undefined && typeof event.critical !== "boolean")) {
         throw new Error("A combat event has an invalid timestamp, player, skill, amount, type or critical flag.");
       }
+      const skillName = label(event.skill);
+      const skillId = optionalId(event, "skillId");
+      if (!skillName && !skillId) throw new Error("Each combat event needs a skill name or skillId.");
       return {
         timeMs: event.timeMs,
         playerId: event.playerId,
-        skill: event.skill,
+        skillName,
+        skillId,
         amount: event.amount,
         type: event.type ?? "damage",
         critical: event.critical ?? false,
@@ -42,7 +63,7 @@ window.A2EzCombat = (() => {
     });
     events.sort((left, right) => left.timeMs - right.timeMs);
 
-    return { encounter: raw.encounter, durationMs: raw.durationMs, targetMaxHp: raw.targetMaxHp, players, events };
+    return { encounter, targetId, durationMs: raw.durationMs, targetMaxHp: raw.targetMaxHp, players, events };
   }
 
   function emptyStats() {
@@ -72,10 +93,12 @@ window.A2EzCombat = (() => {
       while (cursor < fight.events.length && fight.events[cursor].timeMs <= position) {
         const event = fight.events[cursor++];
         const stats = playerStats.get(event.playerId)[event.type];
-        if (!stats.skills.has(event.skill)) {
-          stats.skills.set(event.skill, { name: event.skill, total: 0, hits: 0, criticals: 0 });
+        const key = event.skillId ?? event.skillName;
+        if (!stats.skills.has(key)) {
+          stats.skills.set(key, { id: event.skillId, name: event.skillName, total: 0, hits: 0, criticals: 0 });
         }
-        const skill = stats.skills.get(event.skill);
+        const skill = stats.skills.get(key);
+        skill.name ??= event.skillName;
         skill.total += event.amount;
         skill.hits++;
         skill.criticals += Number(event.critical);

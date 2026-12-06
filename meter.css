@@ -163,14 +163,15 @@ h2, h3 { margin: 0; }
 .party { display: grid; gap: 3px; padding: 0 5px 3px 4px; margin: 0; list-style: none; }
 .party li { min-width: 0; }
 
-[data-class="ranger"] { --class-color: #65cbaa; }
-[data-class="assassin"] { --class-color: #aed980; }
-[data-class="gladiator"] { --class-color: #72cae9; }
-[data-class="templar"] { --class-color: #8cacff; }
+[data-class="ranger"] { --class-color: #59c49a; }
+[data-class="assassin"] { --class-color: #91c975; }
+[data-class="gladiator"] { --class-color: #70c3de; }
+[data-class="templar"] { --class-color: #919ffc; }
 [data-class="sorcerer"] { --class-color: #b298f7; }
 [data-class="spiritmaster"] { --class-color: #d985dc; }
 [data-class="chanter"] { --class-color: #eca967; }
 [data-class="cleric"] { --class-color: #f0d176; }
+[data-class="brawler"] { --class-color: #e16a83; }
 
 .player-row {
   display: grid;
@@ -226,6 +227,8 @@ h2, h3 { margin: 0; }
   height: 17px;
   filter: drop-shadow(0 1px 1px #080c13);
 }
+.class-icon[data-local-icon]::before, .class-icon[data-local-icon]::after { content: none; }
+.class-art { width: 26px; height: 26px; object-fit: contain; }
 .player-row .class-icon { grid-area: 1 / 2 / 3 / 3; }
 
 .row-name, .row-value, .row-share {
@@ -373,7 +376,9 @@ h2, h3 { margin: 0; }
   background: rgb(12 20 30 / var(--panel-opacity));
 }
 .replay-timeline, .replay-files, .display-settings { gap: 8px; }
-.replay-files { margin-top: 4px; }
+.replay-files { margin-top: 4px; flex-wrap: wrap; }
+.data-status { margin: 4px 3px 0; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
+.data-status:empty { display: none; }
 .display-settings {
   margin-top: 5px;
   padding: 6px 3px 0;
@@ -419,6 +424,8 @@ td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .skill-output span, .skill-output small { display: block; }
 .skill-output span { font-weight: 640; }
 .skill-output small { margin-top: 1px; color: var(--muted); font-size: 10px; }
+.skill-label { display: flex; align-items: center; gap: 5px; }
+.skill-label img { flex: none; width: 16px; height: 16px; object-fit: contain; }
 tbody tr:last-child > * { border-bottom: 0; }
 .empty { margin: 0; padding: 8px 5px; color: var(--muted); font-size: 11px; }
 

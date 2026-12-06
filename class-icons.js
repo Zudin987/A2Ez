@@ -1,6 +1,7 @@
 "use strict";
 
 window.A2EzClassIcons = (() => {
+  const { classKey, classIcon } = window.A2EzGameData;
   // Lucide icons from 2f44fd7ca3943a86f73de4416ab316c8261eb232. See assets/lucide-LICENSE.txt.
   const icons = {
     gladiator: `
@@ -161,28 +162,37 @@ window.A2EzClassIcons = (() => {
     `,
   };
 
-  function classKey(playerClass) {
-    const key = playerClass.trim().toLowerCase().replace(/[\s_-]+/g, "");
-    if (key === "marksman") return "ranger";
-    if (key === "elementalist") return "spiritmaster";
-    return Object.hasOwn(icons, key) ? key : "other";
-  }
-
   function apply(container, playerClass) {
     const key = classKey(playerClass);
-    if (container.title === playerClass && container.dataset.class === key) return key;
+    const localArtwork = classIcon(key) ?? "";
+    if (container.title === playerClass && container.dataset.class === key &&
+        container.dataset.artwork === localArtwork) return key;
 
     container.dataset.class = key;
+    container.dataset.artwork = localArtwork;
+    delete container.dataset.localIcon;
     container.title = playerClass;
     if (container.getAttribute("role") === "img") container.setAttribute("aria-label", playerClass);
 
     const template = document.createElement("template");
-    template.innerHTML = icons[key].trim();
+    template.innerHTML = (icons[key] ?? icons.other).trim();
     const icon = template.content.firstElementChild;
     icon.classList.add("class-symbol");
     icon.setAttribute("aria-hidden", "true");
     icon.setAttribute("focusable", "false");
     container.replaceChildren(icon);
+
+    if (localArtwork) {
+      const image = new Image();
+      image.className = "class-symbol class-art";
+      image.alt = "";
+      image.onload = () => {
+        if (container.dataset.artwork !== localArtwork) return;
+        container.dataset.localIcon = "true";
+        container.replaceChildren(image);
+      };
+      image.src = localArtwork;
+    }
     return key;
   }
 

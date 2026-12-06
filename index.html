@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>A2Ez Combat Meter</title>
   <link rel="stylesheet" href="meter.css">
+  <script src="a2tools-data.js" defer></script>
   <script src="combat.js" defer></script>
   <script src="demo.js" defer></script>
   <script src="class-icons.js" defer></script>
@@ -64,8 +65,11 @@
         <div class="replay-files">
           <button class="utility-button" id="import" type="button">Open replay</button>
           <input id="replay-file" type="file" accept=".json,application/json" hidden>
+          <button class="utility-button" id="import-assets" type="button" title="Select your local A2Tools source folder">Load A2Tools data</button>
+          <input id="a2tools-folder" type="file" webkitdirectory hidden>
           <button class="utility-button" id="demo" type="button" hidden>Load demo</button>
         </div>
+        <p class="data-status" id="data-status" role="status"></p>
         <div class="display-settings">
           <label for="opacity">Window opacity</label>
           <input id="opacity" type="range" min="50" max="100" step="1" value="88">
