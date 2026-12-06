@@ -173,3 +173,20 @@
 @media (max-height: 550px) {
   .settings-preview { position: static; }
 }
+@media (max-width: 340px) {
+  .settings-window .window-heading { gap: 5px; padding-inline: 7px; }
+  .settings-window .window-heading h2 { font-size: 14px; white-space: nowrap; }
+  #settings-version { font-size: 10px; }
+  .settings-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+  .settings-nav-button { min-height: 31px; }
+  .setting-row:has(select, input[type="text"]) { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .setting-row:has(select, input[type="text"]) .setting-value { width: 100%; }
+  .settings-preview .player-row { grid-template-columns: 10px 23px minmax(0, 1fr) auto; column-gap: 3px; }
+  .settings-preview .bar-track { grid-column-end: 5; }
+  .settings-preview .class-icon { scale: .85; transform-origin: left center; }
+  .settings-preview .row-share { display: none; }
+  .settings-preview .row-identity { gap: 3px; }
+  .settings-preview .combat-power { font-size: 9px; }
+  .settings-actions { gap: 3px; }
+  .settings-actions button { padding-inline: 5px; font-size: 11px; }
+}
