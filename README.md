@@ -1,6 +1,6 @@
 # A2Ez Combat Meter
 
-A lightweight, replay-driven Aion 2 meter UI. Open `index.html` in a modern browser. It uses local files and requires no install or server.
+A lightweight, replay-driven Aion 2 meter UI. Extract the A2Ez ZIP and open `A2Ez.html` inside the extracted A2Ez folder. It starts the **Party Combat** demo in your browser and uses the files alongside it.
 
 Each class has a matching bar color and badge. A2Ez displays the Aion 2 class PNGs from a local A2Tools folder when you load one. It uses the bundled Lucide glyphs as a fallback.
 
@@ -18,7 +18,7 @@ A2Ez uses Lucide glyphs also used by AION2 Combat Meter and Daevalog. The SVG ar
 
 ## A2Tools icons and ID catalogs
 
-Open the sliders menu and choose **Load A2Tools data**. Select your local [A2Tools source folder](https://github.com/taengu/A2Tools-DPS-Meter), or the class assets folder by itself. A2Ez recognizes class PNGs in `public/src/assets` or `public/assets`, the English skill and NPC name tables in `src/data/i18n`, and the skill icon lookup in `src/data/skill_icons.json`. Skill images appear when the selected folder contains the corresponding image files.
+With **Party Combat** open in A2Ez, open the sliders menu and choose **Load A2Tools data**. Select your extracted [A2Tools source folder](https://github.com/taengu/A2Tools-DPS-Meter), which contains `public` and `src`. You can also select its class assets folder by itself. A2Ez recognizes class PNGs in `public/src/assets` or `public/assets`, the English skill and NPC name tables in `src/data/i18n`, and the skill icon lookup in `src/data/skill_icons.json`. Skill images appear when the selected folder contains the corresponding image files.
 
 The import applies to the current page. It updates an open replay in place. A2Ez reads the selected files locally and the repository bundles only the Lucide fallback artwork.
 
