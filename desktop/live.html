@@ -44,10 +44,11 @@
 
       <form class="live-connection" id="live-connection" hidden>
         <label for="source-url">A2Tools Browser Source URL</label>
-        <p>In A2Tools, open Settings → Streaming, enable Stream overlay, then copy the Meter link.</p>
+        <p>A2Ez connects automatically when Stream overlay is on in A2Tools. For a manual connection, paste its Meter link here.</p>
         <input id="source-url" type="password" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="Paste the Meter link">
         <div class="live-connection-actions">
           <button type="submit" class="utility-button">Connect</button>
+          <button type="button" class="utility-button" id="connection-auto">Use automatic setup</button>
           <button type="button" class="utility-button" id="connection-close">Close</button>
         </div>
         <p id="connection-error" role="alert"></p>

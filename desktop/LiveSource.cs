@@ -16,6 +16,12 @@ internal sealed record LiveSource(int Port, string Key)
 {
     public Uri Route(string path) => new($"http://127.0.0.1:{Port}/overlay/{path}?key={Key}");
 
+    public static LiveSource? FromPortAndKey(int port, string? key)
+    {
+        if (port is < 1 or > 65535 || key is null || !Regex.IsMatch(key, @"\A[a-zA-Z0-9_-]{16,128}\z")) return null;
+        return new LiveSource(port, key);
+    }
+
     public static LiveSource? Parse(string text)
     {
         if (!Uri.TryCreate(text.Trim(), UriKind.Absolute, out var uri) || uri.Scheme != "http" ||
@@ -29,9 +35,44 @@ internal sealed record LiveSource(int Port, string Key)
             if (key is not null) return null;
             key = parameter[4..];
         }
-        if (key is null || !Regex.IsMatch(key, @"\A[a-zA-Z0-9_-]{16,128}\z")) return null;
-        return new LiveSource(uri.Port, key);
+        return FromPortAndKey(uri.Port, key);
     }
+}
+
+internal sealed record HostDiscovery(LiveSource? Source, string Status)
+{
+    private const string Stream = "dpsMeter.streamOverlay";
+
+    public static string WindowsSettingsPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "com.a2tools.dps-meter", "settings.json");
+
+    public static HostDiscovery Read(string path)
+    {
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (file.Length > 4 * 1024 * 1024) return new(null, "settings");
+            using var settings = JsonDocument.Parse(file);
+            var config = settings.RootElement;
+            if (config.ValueKind != JsonValueKind.Object) return new(null, "settings");
+            if (Get(config, Stream) != "true") return new(null, "enable");
+            var port = int.TryParse(Get(config, Stream + "Port"), out var configuredPort) ? configuredPort : 18731;
+            var source = LiveSource.FromPortAndKey(port, Get(config, Stream + "Key"));
+            return new(source, source is null ? "settings" : "connecting");
+        }
+        catch (Exception error) when (error is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return new(null, "host");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new(null, "settings");
+        }
+    }
+
+    private static string? Get(JsonElement settings, string property) =>
+        settings.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 }
 
 internal sealed class LiveFeed : IDisposable

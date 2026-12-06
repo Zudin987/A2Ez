@@ -18,7 +18,10 @@
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const partyLabels = { dps: "Feed DPS", damage: "Feed damage", hps: "Feed HPS" };
   const statuses = {
-    unset: "Connect to A2Tools to see live combat.",
+    unset: "Finding A2Tools on this PC…",
+    host: "Open A2Tools on this PC to start.",
+    enable: "In A2Tools, turn on Stream overlay under Settings → Streaming. A2Ez will connect automatically.",
+    settings: "A2Ez is waiting for the A2Tools stream settings. Check Settings → Streaming in A2Tools.",
     connecting: "Connecting to A2Tools…",
     connected: "Connected to A2Tools. Waiting for combat.",
     offline: "A2Tools feed unavailable. Check Settings → Streaming.",
@@ -56,6 +59,7 @@
   let status = "unset";
   let icons = {};
   let lastSize;
+  let verifyWindow = false;
 
   function resize() {
     const width = dialog.open ? Math.max(preferences.width, 510) : preferences.width;
@@ -184,6 +188,13 @@
     openConnection(connectionForm.hidden);
     render();
   });
+  byId("connection-auto").addEventListener("click", () => {
+    sourceUrl.value = "";
+    byId("connection-error").textContent = "";
+    openConnection(false);
+    send("auto");
+    render();
+  });
   byId("connection-close").addEventListener("click", () => {
     openConnection(false);
     connectionButton.focus();
@@ -206,6 +217,7 @@
   host?.addEventListener("message", ({ data }) => {
     switch (data.type) {
       case "version":
+        verifyWindow = data.verify === true;
         text(byId("settings-version"), data.version || "Live beta");
         break;
       case "status":
@@ -217,6 +229,10 @@
       case "snapshot":
         snapshot = live.read(data.data);
         render();
+        if (verifyWindow && snapshot?.rows.length) {
+          verifyWindow = false;
+          send("visible-snapshot");
+        }
         break;
       case "icons":
         icons = data.icons;

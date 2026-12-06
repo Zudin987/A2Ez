@@ -31,7 +31,13 @@ jobs:
           $overlay = Start-Process (Join-Path $publishDir 'A2Ez.exe') -ArgumentList '--verify-install' -Wait -PassThru
           if ($overlay.ExitCode -ne 0) { throw "Published overlay files could not be verified" }
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-          & $iscc "/DBuildVersion=$version" "/DPublishDirectory=$publishDir" "/DOutputDirectory=$outputDir" desktop/setup.iss
+          $bootstrapper = Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebview2Setup.exe'
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrapper
+          $signature = Get-AuthenticodeSignature $bootstrapper
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            throw "The WebView2 bootstrapper signature could not be verified"
+          }
+          & $iscc "/DBuildVersion=$version" "/DPublishDirectory=$publishDir" "/DOutputDirectory=$outputDir" "/DWebViewBootstrapper=$bootstrapper" desktop/setup.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $setup = Join-Path $outputDir "A2Ez-Setup-$version-x64.exe"
           "installer=$setup" >> $env:GITHUB_OUTPUT
@@ -45,8 +51,24 @@ jobs:
           if ($setup.ExitCode -ne 0) { throw "Setup exited with code $($setup.ExitCode)" }
           $overlay = Start-Process (Join-Path $installDir 'A2Ez.exe') -ArgumentList '--verify-install' -Wait -PassThru
           if ($overlay.ExitCode -ne 0) { throw "Installed overlay files could not be verified" }
+          $config = Join-Path $env:RUNNER_TEMP 'a2ez-live-smoke/settings.json'
+          $fixture = Start-Process python -ArgumentList 'tests/windows-feed.py', "`"$config`"" -PassThru
+          try {
+            for ($i = 0; $i -lt 30 -and !(Test-Path $config) -and !$fixture.HasExited; $i++) {
+              Start-Sleep -Milliseconds 200
+            }
+            if (!(Test-Path $config)) { throw "The local live-feed fixture did not start" }
+            $overlay = Start-Process (Join-Path $installDir 'A2Ez.exe') -ArgumentList '--verify-window', "`"$config`"" -PassThru
+            if (!$overlay.WaitForExit(45000)) {
+              $overlay.Kill()
+              throw "The installed app did not render the live fixture in time"
+            }
+            if ($overlay.ExitCode -ne 0) { throw "The installed window did not display the live fixture" }
+          } finally {
+            if (!$fixture.HasExited) { $fixture.Kill() }
+          }
       - uses: actions/upload-artifact@v7
         with:
-          name: A2Ez-Windows-x64-installer
+          archive: false
           path: ${{ steps.package.outputs.installer }}
           if-no-files-found: error

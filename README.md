@@ -2,11 +2,13 @@
 
 ## Windows live overlay
 
-The Windows x64 installer is attached to the **Windows overlay beta** GitHub Actions run. Extract the Actions download once and run `A2Ez-Setup-0.1.0-beta.2-x64.exe`. The app uses Microsoft Edge WebView2.
+Download and run `A2Ez-Setup-0.1.0-beta.3-x64.exe` from the **Windows overlay beta** GitHub Actions run. Setup installs Microsoft Edge WebView2 when needed.
 
-1. Run A2Tools on the same PC as Aion 2. In **Settings → Streaming**, turn on **Stream overlay** and copy the **Meter** Browser Source link.
-2. Open **A2Ez Live Overlay** from Start. Paste the link and select **Connect**. A2Ez connects to the same PC and saves the link for your Windows account.
-3. Drag the title bar to place the overlay over the game. Use A2Ez's lock to let clicks pass through and the notification-area menu to unlock it, change connections, or quit.
+1. Run A2Tools on the same PC as Aion 2. Enable **Stream overlay** once in **Settings → Streaming** if it is off.
+2. Open **A2Ez Live Overlay** from Start or the desktop shortcut. A2Ez reads the enabled feed's settings from your Windows profile and connects automatically.
+3. Drag the title bar to place the overlay over the game. Use A2Ez's lock to let clicks pass through. Opening the shortcut again brings back the existing window.
+
+For a custom A2Tools setup, select the connection indicator to enter the Meter link manually.
 
 A2Ez reads the current fight and rows from A2Tools' read-only stream. It uses A2Tools' class art, target HP, fight time and party stat when the stream supplies them. Set A2Tools to show Combat Power to get the cyan CP label. A2Ez can change the display metric and rank among the rows A2Tools supplies. Skill breakdowns, ping, FPS, and the other live widgets are available through the A2Tools host and the live add-on pack below.
 
