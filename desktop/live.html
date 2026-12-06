@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>A2Ez Live Overlay</title>
+  <link rel="stylesheet" href="meter.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="live.css">
+  <script src="a2tools-data.js" defer></script>
+  <script src="live-model.js" defer></script>
+  <script src="class-icons.js" defer></script>
+  <script src="settings.js" defer></script>
+  <script src="settings-ui.js" defer></script>
+  <script src="live.js" defer></script>
+</head>
+<body>
+  <main class="workspace live-workspace" id="live-workspace">
+    <section class="meter" aria-labelledby="meter-title">
+      <header class="window-heading" id="window-drag">
+        <span class="meter-emblem" aria-hidden="true"></span>
+        <h2 id="meter-title">Party Combat</h2>
+        <button class="options-button" id="connection-open" type="button" aria-label="Connection" title="Connection"><span class="live-dot"></span></button>
+        <time id="clock" aria-label="Elapsed combat time">00:00</time>
+        <button class="options-button settings-button" id="settings-open" type="button" aria-label="Settings" aria-haspopup="dialog" title="Settings"></button>
+        <button class="utility-button live-lock" id="window-lock" type="button" aria-label="Click-through lock" title="Click-through lock"></button>
+        <button class="utility-button live-hide" id="window-hide" type="button" aria-label="Hide to notification area" title="Hide to notification area">–</button>
+      </header>
+
+      <div class="encounter">
+        <div class="encounter-line">
+          <h3 id="fight-name">Aion 2</h3>
+          <span class="target-value" id="target-value" hidden></span>
+        </div>
+        <div class="target-frame" id="target-frame" hidden>
+          <div class="target-track" id="target-track" role="progressbar" aria-label="Target HP" aria-valuemin="0" aria-valuemax="100">
+            <span class="target-trail" aria-hidden="true"></span>
+            <span class="target-fill" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <form class="live-connection" id="live-connection" hidden>
+        <label for="source-url">A2Tools Browser Source URL</label>
+        <p>A2Ez connects automatically when Stream overlay is on in A2Tools. For a manual connection, paste its Meter link here.</p>
+        <input id="source-url" type="password" required maxlength="300" autocomplete="off" spellcheck="false" placeholder="Paste the Meter link">
+        <div class="live-connection-actions">
+          <button type="submit" class="utility-button">Connect</button>
+          <button type="button" class="utility-button" id="connection-auto">Use automatic setup</button>
+          <button type="button" class="utility-button" id="connection-close">Close</button>
+        </div>
+        <p id="connection-error" role="alert"></p>
+      </form>
+
+      <p class="empty meter-empty" id="live-state" role="status"></p>
+      <ol class="party" id="party" aria-label="Party ranking"></ol>
+      <template id="live-row">
+        <li>
+          <div class="player-row">
+            <span class="bar-track" aria-hidden="true"><span class="bar-fill"></span></span>
+            <span class="rank"></span>
+            <span class="class-icon" role="img"></span>
+            <span class="row-identity"><span class="row-name"></span><span class="combat-power"></span></span>
+            <span class="row-value"></span>
+            <span class="row-share"></span>
+          </div>
+        </li>
+      </template>
+      <div class="meter-dock">
+        <div class="metrics" role="group" aria-label="Meter metric">
+          <button type="button" data-metric="dps" aria-pressed="true">DPS</button>
+          <button type="button" data-metric="damage" aria-pressed="false">DMG</button>
+          <button type="button" data-metric="hps" aria-pressed="false">HPS</button>
+        </div>
+        <div class="party-total" title="Total for the rows supplied by A2Tools">
+          <span id="party-total-label">Feed DPS</span>
+          <strong id="party-total-value">–</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="settings-window hud-window" id="settings" aria-labelledby="settings-title">
+    <header class="window-heading">
+      <span class="meter-emblem" aria-hidden="true"></span>
+      <h2 id="settings-title">A2Ez Settings</h2>
+      <span id="settings-version"></span>
+      <button type="button" class="close-button" id="settings-close" aria-label="Close settings"></button>
+    </header>
+    <nav class="settings-nav" id="settings-nav" aria-label="Settings sections"></nav>
+    <div class="settings-content" id="settings-panels"><h3 id="settings-heading"></h3></div>
+    <footer class="settings-footer">
+      <p id="settings-message" role="status"></p>
+      <div class="settings-actions">
+        <button type="button" class="utility-button" id="settings-import">Import</button>
+        <input type="file" id="settings-file" accept=".json,application/json" hidden>
+        <button type="button" class="utility-button" id="settings-export">Export</button>
+        <button type="button" class="utility-button" id="settings-reset">Restore defaults</button>
+      </div>
+    </footer>
+  </dialog>
+</body>
+</html>

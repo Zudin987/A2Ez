@@ -1,0 +1,65 @@
+.side-panels { min-width: 0; display: grid; align-content: start; gap: 8px; }
+.feature-strip, .feature-vitals, .hud-tabs, .hud-section-title, .hud-list-row, .hud-card-price {
+  display: flex;
+  align-items: center;
+}
+.feature-strip {
+  justify-content: space-between;
+  padding: 2px 7px 3px;
+  border-top: 1px solid var(--divider);
+  background: linear-gradient(90deg, #111c2c85, transparent);
+}
+.feature-vitals { gap: 10px; color: var(--muted); font-size: 10px; }
+.feature-vitals strong { margin-left: 2px; color: var(--ice); font-variant-numeric: tabular-nums; }
+.tools-panel .window-heading h2 { flex: 1; }
+.hud-tabs { flex-wrap: wrap; padding: 4px 6px; border-block: 1px solid var(--divider); }
+.hud-tool-body { padding: 6px 8px 9px; font-size: 11px; }
+.hud-section-title { justify-content: space-between; gap: 5px; min-height: 21px; color: var(--muted); }
+.hud-section-title h3 { color: var(--ice); font-size: 12px; }
+.hud-empty { margin: 5px 0; color: var(--muted); }
+.hud-list, .hud-card-grid { list-style: none; padding: 0; margin: 4px 0 0; }
+.hud-list-row {
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 25px;
+  border-bottom: 1px solid var(--divider);
+  overflow-wrap: anywhere;
+}
+.hud-list-row strong { flex: none; font-variant-numeric: tabular-nums; }
+.hud-ice { color: var(--ice); }
+.hud-gold { color: var(--gold); }
+.hud-safe { color: #9ad9ae; }
+.hud-urgent { color: #ff9c9e; }
+
+.hud-radar {
+  position: relative;
+  width: 126px;
+  aspect-ratio: 1;
+  margin: 5px auto;
+  border: 1px solid #7896b3;
+  border-radius: 50%;
+  background:
+    linear-gradient(90deg, transparent 49%, #718eac50 50%, transparent 51%),
+    linear-gradient(transparent 49%, #718eac50 50%, transparent 51%),
+    radial-gradient(circle, #172b1f 4%, #132b38 5%, #121a2a 31%, #486478 32%, #111d2c 33%);
+}
+.hud-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--gold);
+  box-shadow: 0 0 4px var(--gold);
+}
+.hud-dot-large { background: #caadfb; box-shadow: 0 0 4px #caadfb; }
+.hud-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.hud-shop-card { padding: 5px; border: 1px solid var(--divider); background: #1422367a; overflow-wrap: anywhere; }
+.hud-card-tag, .hud-card-souls { display: block; margin: 2px 0; color: var(--muted); font-size: 10px; }
+.hud-card-price { gap: 4px; flex-wrap: wrap; }
+.hud-card-price del { color: var(--muted); font-size: 10px; }
+.hud-tool-body progress { display: block; width: 100%; height: 5px; accent-color: #85bce2; }
+.hud-boss-alert { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px; margin-top: 5px; background: #542c30; border: 1px solid #a26065; color: #ffddcf; }
+.hud-boss-alert strong { font-size: 15px; overflow-wrap: anywhere; }
+.hud-health { padding: 2px 0 5px; }
+.hud-health .hud-list-row { border: 0; min-height: 20px; }
+.hud-tool-body .hud-hp-critical { accent-color: #e4777a; }

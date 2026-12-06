@@ -1,0 +1,59 @@
+:root { background: transparent; }
+body { overflow: hidden; }
+.live-workspace {
+  display: block;
+  width: min(100%, var(--meter-width, 350px));
+  padding: 0;
+}
+.live-workspace .meter {
+  box-shadow: inset 0 0 0 1px #769ec04c;
+  background: linear-gradient(112deg, rgb(17 26 38 / var(--panel-opacity)), rgb(9 16 26 / var(--panel-opacity)));
+}
+.live-workspace .window-heading { cursor: move; }
+.live-workspace:has(.meter-locked) .window-heading { cursor: default; }
+.live-workspace .party { max-height: 440px; overflow: auto; scrollbar-width: thin; }
+.live-workspace .player-row { cursor: default; }
+.live-workspace .player-row:hover {
+  background: linear-gradient(90deg, rgb(22 30 40 / .76), rgb(15 22 31 / .52) 78%, transparent);
+  box-shadow: none;
+}
+.live-workspace .target-frame { margin-bottom: 3px; }
+.live-workspace .row-share { font-size: 10px; }
+.live-workspace .row-value { font-variant-numeric: tabular-nums; }
+.live-workspace .live-lock, .live-workspace .live-hide { width: 15px; padding: 0; }
+.live-lock::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 6px;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  box-shadow: 0 -4px 0 -1px currentColor;
+  transform: translateY(2px);
+}
+.live-lock[aria-pressed="true"] { color: var(--ice); }
+.live-dot { width: 7px; height: 7px; border-radius: 50%; background: #9ba4b0; }
+.options-button .live-dot { width: 7px; height: 7px; background: #aeb3ba; }
+[data-connection="connected"] .options-button .live-dot { background: #84deb0; box-shadow: 0 0 6px #67d89478; }
+[data-connection="key"] .options-button .live-dot,
+[data-connection="offline"] .options-button .live-dot { background: #f3ba8e; }
+.live-connection {
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid var(--divider);
+  padding: 9px;
+  font-size: 12px;
+}
+.live-connection p { margin: 0; color: var(--muted); }
+.live-connection input {
+  width: 100%;
+  min-height: 29px;
+  border: 1px solid #52667d;
+  background: #141e2a;
+  color: inherit;
+  padding: 4px 7px;
+}
+.live-connection-actions { display: flex; gap: 5px; }
+.live-connection-actions button { min-height: 27px; border-color: #52667d; font-size: 11px; }
+.live-connection #connection-error { color: #f5bdad; }
+.live-connection #connection-error:empty { display: none; }

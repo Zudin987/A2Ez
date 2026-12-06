@@ -1,0 +1,12 @@
+:root { color-scheme: dark; font-family: "Segoe UI", Tahoma, sans-serif; color: #f3f2f1; }
+body { margin: 0; font-size: 12px; }
+.hud-window { background: linear-gradient(#283140ee, #151d28ee); border: 1px solid #596675; }
+h1 { font-size: 14px; font-weight: 650; margin: 0; padding: 7px 8px; color: #c5eaff; background: linear-gradient(90deg, #4e688440, transparent); }
+.vitals { display: flex; gap: 14px; padding: 6px 8px; margin: 0; align-items: center; color: #b8c5d0; }
+.vitals div { min-width: 75px; }
+.vitals dd, .vitals strong { font-weight: 700; color: #c5eaff; font-variant-numeric: tabular-nums; }
+.vitals dd { margin: 2px 0; font-size: 15px; }
+.vitals strong { margin-left: 3px; }
+label { display: inline-flex; align-items: center; gap: 3px; margin: 3px 4px; }
+#fps-status { min-height: 14px; margin: 4px 8px 7px; color: #ead3a5; font-size: 11px; }
+.widget { white-space: nowrap; cursor: move; }

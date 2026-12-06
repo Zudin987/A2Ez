@@ -1,0 +1,10 @@
+{
+  "id": "a2ez-vitals",
+  "name": "A2Ez Ping and FPS",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "description": "Game-server ping and 30-second average game FPS in the A2Ez HUD theme.",
+  "permissions": ["storage", "widgets", "fps"],
+  "decoders": [],
+  "ui": { "panel": { "width": 300, "height": 220 } }
+}
